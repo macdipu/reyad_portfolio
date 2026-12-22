@@ -18,8 +18,8 @@ import { about } from './about.data';
     </div>
     <div>
       <p data-fill class="font-display text-[length:var(--text-lead)] leading-snug font-medium text-navy">{about.lead}</p>
-      <div class="mt-8 grid gap-6 sm:grid-cols-2 sm:gap-10">
-        {about.paragraphs.map((p) => <p data-lines>{p}</p>)}
+      <div class="mt-8 grid gap-x-10 gap-y-6 sm:grid-cols-2">
+        {about.paragraphs.map((p) => <p data-lines class="sm:nth-3:col-span-2">{p}</p>)}
       </div>
     </div>
   </div>

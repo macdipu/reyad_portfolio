@@ -5,7 +5,7 @@ export const expertise = [
   },
   {
     group: 'Internal control and audit',
-    skills: ['Risk-based audit planning', 'Daily pre-audit', 'Post-audit of bank reconciliation, fixed assets and inventory', 'Petty cash and payables review', 'Procurement compliance (tender/RFQ)', 'Budgetary control', 'Variance and root cause analysis', 'Audit reporting', 'Remediation follow-up'],
+    skills: ['Risk-based audit planning', 'Daily pre-audit', 'Post-audit of bank reconciliation, fixed assets and inventory', 'Petty cash and payables review', 'Procurement compliance (tender/RFQ)', 'Budgetary control review', 'Variance and root cause analysis', 'Audit reporting', 'Remediation follow-up'],
   },
   {
     group: 'Finance and controllership',
@@ -17,6 +17,6 @@ export const expertise = [
   },
   {
     group: 'Leadership',
-    skills: ['Stakeholder management', 'Cross-functional coordination', 'Team training', 'Deadline management'],
+    skills: ['Stakeholder management', 'Cross-functional coordination', 'Team training and development', 'Deadline management'],
   },
 ];

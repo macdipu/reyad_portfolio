@@ -1,11 +1,14 @@
 // Every fact here is taken from intaxbd.com (read 23 December 2026).
-// The site gives no start date for the role, so none is shown.
+// It gives the length of the role, not a start date. Raise `tenure` by hand when it changes.
 export const intaxbd = {
   name: 'INTAXBD',
   url: 'https://intaxbd.com/',
   role: 'Managing Partner',
+  tenure: 'for over five years',
   intro:
     'INTAXBD simplifies tax for individuals, small businesses and companies in Bangladesh. One team of CA professionals, Income Tax Practitioners, income tax lawyers and qualified accountants covers tax, VAT, regulatory compliance and company affairs.',
+  practice:
+    'My practice covers personal and corporate income tax planning, return preparation, tax and VAT compliance, and corporate regulatory services, including filings with the Registrar of Joint Stock Companies and Firms (RJSC).',
   link: 'The discipline is the same on both sides: check the figures, confirm them, then file in line with the law.',
   figures: [
     { value: 500, suffix: '+', label: 'individuals and businesses filed for' },

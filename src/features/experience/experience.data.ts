@@ -12,10 +12,12 @@ export const experience = [
     start: '2026-07',
     end: '',
     points: [
-      'Lead the ICC function and its annual risk-based internal audit plan.',
+      'Lead the ICC function as sole internal audit professional, with an annual risk-based audit plan.',
       'Pre-audit daily transactions across revenue, procurement, expenditure and payroll.',
-      'Audit bank reconciliations, fixed assets, inventory, budgets and regional offices.',
+      'Audit bank reconciliations, fixed assets, inventory, budgets, publications and regional offices, including surprise cash checks.',
+      'Review compliance with tax and VAT laws, ICAB regulations, procurement guidelines and HR procedures.',
       'Report findings to the Audit Committee and follow up on corrective actions.',
+      'Serve as Member Secretary of management committees when required.',
     ],
   },
   {
@@ -30,7 +32,8 @@ export const experience = [
       'Advised senior executives and firm partners on regulatory and membership matters.',
       'Wrote board papers, policy notes and briefing materials for the Council and Executive Committee.',
       'Ran membership and Certificate of Practice approvals as a front-line regulatory control.',
-      'Drafted MoUs, concept notes and policy papers.',
+      'Acted as liaison between firm partners, legal counsel and other stakeholders.',
+      'Drafted MoUs, concept notes and policy papers, including international CA syllabus mapping.',
     ],
   },
   {
@@ -42,7 +45,8 @@ export const experience = [
     start: '2020-02',
     end: '2021-12',
     points: [
-      'Verified membership and practice applications and reviewed legal documents.',
+      'Supported daily membership and practice administration.',
+      'Helped verify membership and practice applications and review legal documents, including partnership deeds.',
       'Kept application records accurate and ready for audit.',
     ],
   },
@@ -55,8 +59,10 @@ export const experience = [
     start: '2018-12',
     end: '2019-08',
     points: [
+      'Met or exceeded key performance indicators across the assigned region.',
       'Trained and onboarded over 1,000 agents, merchants and sales staff.',
       'Led more than 50 marketing and operational campaigns.',
+      'Expanded the agent and merchant network through territory growth strategies.',
     ],
   },
 ];

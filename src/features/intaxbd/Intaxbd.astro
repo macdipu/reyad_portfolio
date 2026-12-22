@@ -10,9 +10,10 @@ import { intaxbd as x } from './intaxbd.data';
     <div class="shell relative py-[clamp(5rem,10vw,8rem)]">
       <div class="grid gap-10 lg:grid-cols-[1.15fr_1fr] lg:gap-20">
         <div>
-          <p class="text-2xl font-display font-medium text-navy">{x.role}</p>
+          <p class="text-2xl font-display font-medium text-navy">{x.role} {x.tenure}</p>
           <h2 id="intaxbd-title" class="mt-4"><img data-logo src={withBase(logos.intaxbd.src)} width={logos.intaxbd.width} height={logos.intaxbd.height} alt={x.name} loading="lazy" class="h-auto w-full max-w-[27rem]" /></h2>
           <p class="mt-7 max-w-[34rem] text-lg leading-relaxed">{x.intro}</p>
+          <p class="mt-4 max-w-[34rem] text-lg leading-relaxed">{x.practice}</p>
           <p class="mt-4 max-w-[34rem] font-display text-xl leading-snug font-medium text-navy">{x.link}</p>
           <a href={x.url} data-magnetic class="btn mt-8 bg-royal text-white hover:bg-lime hover:text-navy" target="_blank" rel="noopener">Visit intaxbd.com</a>
         </div>
