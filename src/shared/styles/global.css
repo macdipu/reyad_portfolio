@@ -2,17 +2,17 @@
 @import '@fontsource-variable/newsreader/wght.css';
 @import '@fontsource-variable/instrument-sans/wght.css';
 
-/* One set of tokens for the whole site. Blue and green come from the INTAXBD logo. */
+/* One set of tokens for the whole site. Deep emerald with one champagne gold accent. */
 @theme {
-  --color-royal: #0b3f94;
-  --color-navy: #071f4a;
-  --color-navy-raised: #15356f;
-  --color-charcoal: #2d3036;
-  --color-body: #434b5a;
-  --color-paper: #f1f4f9;
-  --color-stone: #cdd6e5;
-  --color-lime: #93c83d;
-  --color-mist: #b7c7e6;
+  --color-emerald: #0d4c3d;
+  --color-pine: #052820;
+  --color-pine-raised: #143f34;
+  --color-charcoal: #26312e;
+  --color-body: #3f4b47;
+  --color-paper: #f4f6f3;
+  --color-stone: #d2dbd4;
+  --color-accent: #dcc087;
+  --color-mist: #b8cec4;
   --font-display: 'Newsreader Variable', Georgia, serif;
   --font-sans: 'Instrument Sans Variable', system-ui, sans-serif;
   --text-title: clamp(2rem, 3.4vw, 2.75rem);
@@ -25,7 +25,7 @@
     scroll-padding-top: 3.5rem;
   }
   body {
-    @apply bg-navy font-sans text-body antialiased;
+    @apply bg-pine font-sans text-body antialiased;
     font-size: 1rem;
     line-height: 1.6;
   }
@@ -51,9 +51,9 @@
   }
   .band { position: relative; padding-block: clamp(4rem, 8vw, 6.5rem); }
   .on-paper { background: var(--color-paper); color: var(--color-body); }
-  .on-paper :is(h2, h3) { color: var(--color-navy); }
-  .on-navy { background: var(--color-navy); color: var(--color-mist); }
-  .on-navy :is(h2, h3) { color: #fff; }
+  .on-paper :is(h2, h3) { color: var(--color-pine); }
+  .on-pine { background: var(--color-pine); color: var(--color-mist); }
+  .on-pine :is(h2, h3) { color: #fff; }
   .btn {
     display: inline-block;
     border-radius: 3px;
@@ -62,10 +62,10 @@
     font-weight: 600;
     transition: background-color 180ms, color 180ms;
   }
-  .btn-lime { background: var(--color-lime); color: var(--color-navy); }
-  .btn-lime:hover { background: #fff; }
+  .btn-accent { background: var(--color-accent); color: var(--color-pine); }
+  .btn-accent:hover { background: #fff; }
   .btn-line { box-shadow: inset 0 0 0 1px currentColor; color: #fff; }
-  .btn-line:hover { background: #fff; color: var(--color-navy); }
+  .btn-line:hover { background: #fff; color: var(--color-pine); }
   /* An underline that is redrawn from the left on hover. */
   .ink {
     background: linear-gradient(currentColor, currentColor) 0 100% / 100% 1px no-repeat;

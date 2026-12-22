@@ -8,16 +8,16 @@ import { about } from './about.data';
       <h2 id="about-title">Profile</h2>
       <!-- The figure is a window onto the engraved pattern behind it. -->
       <div data-window class="relative mt-8 aspect-[1.5] max-w-[22rem]">
-        <div class="figure-window absolute inset-0 overflow-clip bg-navy text-lime" aria-hidden="true"><Rosette id="profile" lobes={9} copies={22} class="absolute -top-[80%] -left-[23%] w-[240%] max-w-none" /></div>
+        <div class="figure-window absolute inset-0 overflow-clip bg-pine text-accent" aria-hidden="true"><Rosette id="profile" lobes={9} copies={22} class="absolute -top-[80%] -left-[23%] w-[240%] max-w-none" /></div>
         <svg viewBox="0 0 300 200" class="absolute inset-0 size-full" aria-hidden="true">
           <defs><mask id="figure-mask"><rect width="300" height="200" fill="#fff" /><text x="0" y="172" font-size="216" class="font-display" style="font-weight:600;letter-spacing:-0.05em" fill="#000">{about.years.figure}</text></mask></defs>
           <rect x="-2" y="-2" width="304" height="204" fill="var(--color-paper)" mask="url(#figure-mask)" />
         </svg>
       </div>
-      <p class="mt-1 font-medium text-navy"><span class="sr-only">{about.years.figure} </span>{about.years.label}</p>
+      <p class="mt-1 font-medium text-pine"><span class="sr-only">{about.years.figure} </span>{about.years.label}</p>
     </div>
     <div>
-      <p data-fill class="font-display text-[length:var(--text-lead)] leading-snug font-medium text-navy">{about.lead}</p>
+      <p data-fill class="font-display text-[length:var(--text-lead)] leading-snug font-medium text-pine">{about.lead}</p>
       <div class="mt-8 grid gap-x-10 gap-y-6 sm:grid-cols-2">
         {about.paragraphs.map((p) => <p data-lines class="sm:nth-3:col-span-2">{p}</p>)}
       </div>

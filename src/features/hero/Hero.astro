@@ -1,4 +1,5 @@
 ---
+import Rosette from '../../shared/components/Rosette.astro';
 import Logo from '../../shared/components/Logo.astro';
 import { site } from '../../shared/config/site';
 import { withBase } from '../../shared/config/url';
@@ -7,28 +8,33 @@ import { hero } from './hero.data';
 const words = hero.name.split(' ');
 let n = 0;
 ---
-<section id="hero" aria-labelledby="hero-title" class="hero overflow-clip bg-royal text-[#d5e1f7]">
+<section id="hero" aria-labelledby="hero-title" class="hero overflow-clip bg-emerald text-[#d3e2da]">
   <div class="flex flex-col lg:min-h-[calc(100svh-3.5rem)]">
     <div class="relative grid flex-1 lg:grid-cols-[1fr_44vw]">
       <div data-badge-lift class="relative z-10 flex flex-col items-center pb-2 lg:order-2 lg:pb-10">
         <div data-badge class="badge flex w-[min(68vw,17.5rem)] flex-col items-center lg:w-[min(25rem,47svh)]">
-          <svg viewBox="0 0 100 100" preserveAspectRatio="none" class="-mt-56 h-[17.5rem] w-24 lg:h-[calc(14rem+13svh)]" aria-hidden="true">
-            <path d="M8 0H30L58 100H42Z" class="fill-[#6fa325]" /><path d="M92 0H70L42 100H58Z" class="fill-lime" />
+          <svg viewBox="0 0 100 100" preserveAspectRatio="none" class="-mt-56 h-[17.5rem] w-24 lg:h-[calc(14rem+10svh)]" aria-hidden="true">
+            <path d="M8 0H30L58 100H42Z" class="fill-[#b3935a]" /><path d="M92 0H70L42 100H58Z" class="fill-accent" />
           </svg>
-          <span class="relative z-10 -mt-1 h-9 w-5 rounded-[5px] border-[3px] border-mist bg-navy" aria-hidden="true"></span>
-          <div data-badge-card class="-mt-3 w-full cursor-grab touch-pan-y rounded-2xl bg-white p-3 shadow-[0_28px_50px_-18px_rgb(4_16_42/0.75)] select-none active:cursor-grabbing lg:p-4">
-            <span class="mx-auto mb-3 block h-2.5 w-14 rounded-full bg-royal lg:mb-4" aria-hidden="true"></span>
+          <span class="relative z-10 -mt-1 h-10 w-5 rounded-[5px] border border-[#8b95a5] bg-linear-to-r from-[#8b95a5] via-[#f2f4f7] to-[#8b95a5]" aria-hidden="true"></span>
+          <div data-badge-card class="@container -mt-4 w-full cursor-grab touch-pan-y overflow-hidden rounded-[14px] bg-white shadow-[0_34px_60px_-20px_rgb(1_16_12/0.8),0_2px_6px_rgb(1_16_12/0.35)] select-none active:cursor-grabbing">
+            <div class="relative h-22 overflow-hidden bg-pine text-accent lg:h-24" aria-hidden="true">
+              <Rosette id="card" lobes={12} depth={0.18} copies={14} class="absolute -top-28 left-1/2 w-80 -translate-x-1/2 opacity-45" />
+              <span class="absolute top-3 left-1/2 h-2.5 w-14 -translate-x-1/2 rounded-full bg-emerald shadow-[inset_0_1px_2px_rgb(0_0_0/0.7)]"></span>
+            </div>
             <img
               src={withBase(hero.photo.src)}
               srcset={`${withBase(hero.photo.small)} 640w, ${withBase(hero.photo.src)} 1024w`}
-              sizes="(min-width: 1024px) 23rem, 62vw"
+              sizes="(min-width: 1024px) 19rem, 52vw"
               width={hero.photo.width} height={hero.photo.height} alt={`Portrait of ${hero.name}`} fetchpriority="high" draggable="false"
-              class="aspect-square w-full rounded-lg object-cover object-top"
+              class="relative mx-auto -mt-13 aspect-square w-[74%] rounded-md border-4 border-white object-cover object-top shadow-[0_3px_12px_rgb(5_40_32/0.28)] lg:-mt-14"
             />
-            <div class="px-1 pt-3 pb-1 text-navy lg:pt-4" aria-hidden="true">
-              <p class="font-display text-xl leading-tight font-semibold lg:text-2xl">{hero.name}</p>
-              <p class="mt-1 text-[0.95rem] leading-snug text-body">{hero.card}</p>
+            <div class="px-5 pt-4 pb-5 text-center text-pine" aria-hidden="true">
+              <p class="font-display text-[6.7cqi] leading-tight font-semibold whitespace-nowrap">{hero.name}</p>
+              <span class="mx-auto my-2.5 block h-0.5 w-10 bg-accent"></span>
+              <p class="mx-auto max-w-[17rem] text-[0.92rem] leading-snug font-medium text-body lg:text-base">{hero.headline}</p>
             </div>
+            <div class="h-2 bg-accent" aria-hidden="true"></div>
           </div>
         </div>
       </div>
@@ -38,19 +44,19 @@ let n = 0;
             <><span class="name-word" aria-hidden="true">{[...w].map((c) => <span class="name-char" style={`--i:${n++}`}>{c}</span>)}</span>{' '}</>
           ))}
         </h1>
-        <p class="hero-line mt-6 text-xl leading-snug font-medium text-lime">{hero.headline}</p>
+        <p class="hero-line mt-6 text-xl leading-snug font-medium text-accent">{hero.headline}</p>
         <p class="mt-4 max-w-[31rem] text-lg leading-relaxed">{hero.intro}</p>
         <div class="mt-8 flex flex-wrap gap-3">
-          <a href={withBase(site.cvPath)} download data-magnetic class="btn btn-lime">Download CV</a>
+          <a href={withBase(site.cvPath)} download data-magnetic class="btn btn-accent">Download CV</a>
           <a href="#contact" data-magnetic class="btn btn-line">Contact me</a>
         </div>
       </div>
     </div>
-    <ul class="roles grid bg-lime text-navy sm:grid-cols-2 lg:grid-cols-4 lg:px-[max(0rem,calc((100vw-70rem)/2-1.25rem))]">
+    <ul class="roles grid border-t-4 border-accent bg-white text-pine sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-[1.3fr_0.94fr_repeat(3,1fr)_1.08fr] lg:px-[max(0rem,calc((100vw-70rem)/2-1rem))]">
       {hero.roles.map((r, i) => (
-        <li class="role border-navy/25 max-sm:border-b sm:border-l sm:first:border-l-0" style={`--i:${i}`}>
-          <a href={r.href} class="role-link relative flex h-full items-center gap-3.5 px-5 py-4">
-            <Logo id={r.logo} />
+        <li class="role border-stone max-sm:border-b sm:border-l sm:first:border-l-0" style={`--i:${i}`}>
+          <a href={r.href} class="role-link relative flex h-full flex-col items-start gap-2.5 px-5 py-4 lg:px-4">
+            <Logo id={r.logo} class="h-10" eager />
             <span>
             <span class="block font-semibold">{r.place}</span>
             <span class="mt-0.5 block leading-snug">{r.title}</span>
@@ -66,11 +72,12 @@ let n = 0;
   @media (min-width: 1024px) and (min-height: 700px) { .hero { position: sticky; top: 3.5rem; } }
   .name-word { display: inline-block; overflow: clip; overflow-clip-margin: 0.12em; white-space: nowrap; padding-bottom: 0.08em; margin-bottom: -0.08em; }
   .name-char { display: inline-block; }
+  /* A soft light behind the card. */
+  .hero { background-image: radial-gradient(48rem 38rem at 78% 34%, #1a6b56, transparent 75%); }
   .badge { transform-origin: 50% 0; will-change: transform; }
-  .role-link { isolation: isolate; transition: color 250ms; }
-  .role-link::before { content: ''; position: absolute; inset: 0; z-index: -1; background: var(--color-navy); transform: scaleY(0); transform-origin: 50% 100%; transition: transform 350ms cubic-bezier(0.2, 0.8, 0.2, 1); }
+  .role-link { isolation: isolate; }
+  .role-link::before { content: ''; position: absolute; inset: 0; z-index: -1; background: #e8efea; transform: scaleY(0); transform-origin: 50% 100%; transition: transform 350ms cubic-bezier(0.2, 0.8, 0.2, 1); }
   @media (hover: hover) {
-    .role-link:hover { color: #fff; }
     .role-link:hover::before { transform: scaleY(1); }
   }
   @media (prefers-reduced-motion: no-preference) {

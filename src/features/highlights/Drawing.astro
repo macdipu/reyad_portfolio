@@ -1,0 +1,87 @@
+---
+// Small diagrams, one per highlight. `id` keeps patterns apart when a drawing appears twice.
+interface Props { picture: string; id: string }
+const { picture, id } = Astro.props;
+// bKash network: one hub, five agents, two merchants for each agent.
+const spot = (turn: number, r: number) => ({ x: +(110 + 1.35 * r * Math.cos(turn)).toFixed(1), y: +(60 + r * Math.sin(turn)).toFixed(1) });
+const agents = Array.from({ length: 5 }, (_, i) => {
+  const a = (i / 5) * Math.PI * 2 - Math.PI / 2;
+  return { ...spot(a, 28), merchants: [spot(a - 0.3, 54), spot(a + 0.3, 54)] };
+});
+// Five by five risk map: likelihood against impact.
+const risk = Array.from({ length: 25 }, (_, n) => (5 - Math.floor(n / 5)) * ((n % 5) + 1));
+const heat = (s: number) => (s >= 15 ? 'fill-accent' : s >= 6 ? 'fill-mist' : 'fill-pine');
+---
+{picture === 'risk' && (
+  <svg data-draw="risk" viewBox="0 0 200 110" class="mx-auto w-full text-pine" aria-hidden="true">{risk.map((s, n) => <rect x={(n % 5) * 40 + 1} y={Math.floor(n / 5) * 22 + 1} width="38" height="20" class={heat(s)} />)}</svg>
+)}
+{picture === 'checks' && (
+  <svg data-draw="checks" viewBox="0 0 200 112" class="mx-auto w-full text-pine" fill="none" aria-hidden="true">
+    {['Revenue', 'Procurement', 'Expenditure', 'Payroll', 'Payables'].map((t, n) => (
+      <g>
+        {n > 0 && <path d={`M0 ${n * 22.4}H200`} class="stroke-stone" stroke-width="0.8" />}
+        <text x="0" y={n * 22.4 + 14.5} font-size="9.5" class="fill-pine">{t}</text>
+        <path data-stroke pathLength="1" d={`M181 ${n * 22.4 + 11.5}l5 5 10 -11`} class="stroke-emerald" stroke-width="2.4" />
+      </g>
+    ))}
+  </svg>
+)}
+{picture === 'forms' && (
+  <svg data-draw="forms" viewBox="0 0 200 104" class="mx-auto w-full text-pine" aria-hidden="true">
+    {['Income tax', 'VAT', 'RJSC'].map((t, n) => (
+      <g>
+        <path d={`M${n * 68 + 4} 2h40l14 14v66h-54z`} class="fill-paper stroke-stone" stroke-width="0.8" />
+        <path d={`M${n * 68 + 44} 2v14h14z`} class="fill-emerald" />
+        <path d={`M${n * 68 + 12} 28h38M${n * 68 + 12} 38h38M${n * 68 + 12} 48h24`} stroke="#b8cec4" stroke-width="3" />
+        <path d={`M${n * 68 + 34} 66l5 5 10 -11`} fill="none" class="stroke-emerald" stroke-width="3" />
+        <text x={n * 68 + 31} y="98" text-anchor="middle" font-size="9.5" font-weight="600" class="fill-pine">{t}</text>
+      </g>
+    ))}
+  </svg>
+)}
+{picture === 'network' && (
+  <svg data-draw="network" viewBox="0 0 220 120" class="mx-auto w-full text-pine" fill="none" stroke="currentColor" stroke-width="1" aria-hidden="true">
+    {agents.map((a) => <path data-stroke pathLength="1" d={`M110 60L${a.x} ${a.y}`} />)}
+    {agents.map((a) => a.merchants.map((m) => <path data-stroke pathLength="1" d={`M${a.x} ${a.y}L${m.x} ${m.y}`} stroke-opacity="0.45" />))}
+    <circle cx="110" cy="60" r="10" class="fill-pine" stroke="none" />
+    {agents.map((a) => <circle cx={a.x} cy={a.y} r="6.5" class="fill-accent" stroke="none" />)}
+    {agents.map((a) => a.merchants.map((m) => <circle cx={m.x} cy={m.y} r="3.6" class="fill-emerald" stroke="none" />))}
+  </svg>
+)}
+{picture === 'match' && (
+  <svg data-draw="match" viewBox="0 0 220 112" class="mx-auto w-full text-pine" fill="none" aria-hidden="true">
+    {['Cash book', 'Bank statement'].map((t, n) => <text x={n * 140} y="9" font-size="9" font-weight="600" class="fill-pine">{t}</text>)}
+    {[54, 38, 62, 46].map((w, n) => (
+      <g>
+        {[0, 140].map((x) => <><rect x={x} y={n * 24 + 18} width="80" height="17" class="fill-paper" /><rect data-bar x={x + 6} y={n * 24 + 24} width={w} height="5" class="fill-emerald" /></>)}
+        <path data-stroke pathLength="1" d={`M80 ${n * 24 + 26.5}H140`} class="stroke-mist" stroke-width="1.2" />
+        <g data-tick><circle cx="110" cy={n * 24 + 26.5} r="8" class="fill-accent" /><path d={`M106.5 ${n * 24 + 26.5}l2.5 2.7 4.8 -5.4`} class="stroke-pine" stroke-width="1.5" /></g>
+      </g>
+    ))}
+  </svg>
+)}
+{picture === 'loop' && (
+  <svg data-draw="loop" viewBox="0 0 220 124" class="mx-auto w-full text-pine" fill="none" aria-hidden="true">
+    {/* Four arcs, clockwise from the top, with room for a dot between them. */}
+    {[0, 90, 180, 270].map((r) => <path data-stroke pathLength="1" d="M123.4 24.3A40 40 0 0 1 147.7 48.6" transform={`rotate(${r} 110 62)`} class="stroke-mist" stroke-width="1.8" />)}
+    {[[110, 22], [150, 62], [110, 102], [70, 62]].map(([x, y], n) => <circle cx={x} cy={y} r="8" class={n === 3 ? 'fill-emerald' : 'fill-accent'} />)}
+    <g font-size="9.5" class="fill-pine"><text x="110" y="9" text-anchor="middle">Identify</text><text x="164" y="65.3">Report</text><text x="110" y="121" text-anchor="middle">Correct</text><text x="56" y="65.3" text-anchor="end">Monitor</text></g>
+  </svg>
+)}
+{picture === 'chain' && (
+  <svg data-draw="chain" viewBox="-10 0 220 64" class="mx-auto w-full text-pine" fill="none" stroke="currentColor" aria-hidden="true">
+    <path data-stroke pathLength="1" d="M18 22H182" stroke-width="1.2" />
+    {['Procurement', 'Printing', 'Inventory', 'Sales'].map((t, n) => (
+      <g><circle cx={18 + n * 54.6} cy="22" r="11" class={n === 3 ? 'fill-pine' : 'fill-accent'} stroke="none" /><text x={18 + n * 54.6} y="48" text-anchor="middle" font-size="7.4" class="fill-pine" stroke="none">{t}</text></g>
+    ))}
+  </svg>
+)}
+{picture === 'people' && (
+  <svg data-draw="people" viewBox="0 0 200 142" class="mx-auto w-full" aria-hidden="true">
+    {/* 40 across and 25 down: one dot for each of the 1,000 people. */}
+    <pattern id={`dots-${id}`} width="5" height="4" patternUnits="userSpaceOnUse"><circle cx="2.5" cy="2" r="1.25" class="fill-emerald" /></pattern>
+    <rect data-crowd width="200" height="100" fill={`url(#dots-${id})`} />
+    <text x="0" y="133" font-size="27" font-weight="500" letter-spacing="-0.6" class="fill-pine font-display">1,000+</text>
+    <text x="200" y="131" text-anchor="end" font-size="8" class="fill-body">One dot for each person</text>
+  </svg>
+)}

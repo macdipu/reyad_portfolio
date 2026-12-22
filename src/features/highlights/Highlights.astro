@@ -1,47 +1,69 @@
 ---
+import Logo from '../../shared/components/Logo.astro';
+import Drawing from './Drawing.astro';
 import { highlights } from './highlights.data';
-
-const looks = ['bg-navy text-mist', 'bg-white text-body', 'bg-lime text-navy', 'bg-charcoal text-[#c9ccd3]'];
-const heading = ['text-white', 'text-navy', 'text-navy', 'text-white'];
-// Five by five risk map: likelihood against impact.
-const risk = Array.from({ length: 25 }, (_, n) => (5 - Math.floor(n / 5)) * ((n % 5) + 1));
-const heat = (s: number) => (s >= 15 ? 'fill-lime' : s >= 6 ? 'fill-mist' : 'fill-navy-raised');
+const total = highlights.length;
 ---
-<section id="highlights" aria-labelledby="highlights-title" class="band on-paper">
-  <div class="shell">
-    <h2 id="highlights-title">Highlights</h2>
-    <ul data-cards class="cards mt-9">
-      {highlights.map((h, i) => (
-        <li data-card class="card" style={`--i:${i}`}>
-          <article class:list={['grid items-center gap-6 p-6 sm:grid-cols-[1fr_1.1fr] sm:gap-12 md:min-h-[19rem] md:p-10', looks[i]]}>
-            <div class="sm:order-2">
-              {h.count && <p class:list={['font-display text-[clamp(4.5rem,11vw,8.5rem)] leading-none font-medium tracking-[-0.04em] tabular-nums sm:text-right', heading[i]]} data-count={h.count} data-suffix="+">{h.count}+</p>}
-              {h.picture === 'risk' && (
-                <svg data-draw="risk" viewBox="0 0 200 110" class="w-full sm:ml-auto sm:max-w-[22rem]" aria-hidden="true">{risk.map((s, n) => <rect x={(n % 5) * 40 + 1} y={Math.floor(n / 5) * 22 + 1} width="38" height="20" class={heat(s)} />)}</svg>
-              )}
-              {h.picture === 'chain' && (
-                <svg data-draw="chain" viewBox="-10 0 220 64" class="w-full text-navy sm:ml-auto sm:max-w-[25rem]" fill="none" stroke="currentColor" aria-hidden="true">
-                  <path data-stroke pathLength="1" d="M18 22H182" stroke-width="1.2" />
-                  {['Procurement', 'Printing', 'Inventory', 'Sales'].map((t, n) => (
-                    <g><circle cx={18 + n * 54.6} cy="22" r="11" class={n === 3 ? 'fill-navy' : 'fill-lime'} stroke="none" /><text x={18 + n * 54.6} y="48" text-anchor="middle" font-size="7.4" class="fill-navy" stroke="none">{t}</text></g>
-                  ))}
-                </svg>
-              )}
+<section id="highlights" aria-labelledby="highlights-title" class="on-pine relative overflow-x-clip">
+  <div class="spread shell py-[clamp(4rem,8vw,6.5rem)]">
+    <div class="notes">
+      <h2 id="highlights-title">Highlights</h2>
+      <ul class="notes-list mt-9 grid gap-x-10 gap-y-14 md:grid-cols-2">
+        {highlights.map((h, i) => (
+          <li data-note class="note">
+            <div class="own mb-6 bg-white p-6 sm:p-9">
+              <div class="mx-auto max-w-[27rem]"><Drawing picture={h.picture} id={`own-${i}`} /></div>
+              <p class="mt-6 flex items-center gap-6 border-t border-stone pt-5">{h.logos.map((l) => <Logo id={l} class="h-9" />)}</p>
             </div>
-            <div>
-              <h3 class:list={['font-display text-[1.75rem] leading-tight font-medium', heading[i]]}>{h.title}</h3>
-              <p class="mt-3 max-w-[28rem] text-[1.05rem]">{h.text}</p>
+            <h3 class="font-display text-[clamp(1.75rem,2.7vw,2.4rem)] leading-[1.12] font-medium text-balance">{h.title}</h3>
+            <p class="mt-4 max-w-[31rem] text-lg leading-relaxed">{h.text}</p>
+          </li>
+        ))}
+      </ul>
+    </div>
+    <!-- The same drawings on a pad beside the text. The page turns as the reader moves down. -->
+    <div data-pad class="pad">
+      <div class="desk sticky">
+        <div class="relative z-20 h-7 bg-accent shadow-[0_6px_14px_-6px_rgb(1_16_12/0.6)]" aria-hidden="true">
+          <span class="absolute top-2 left-[22%] size-3 rounded-full bg-pine"></span><span class="absolute top-2 right-[22%] size-3 rounded-full bg-pine"></span>
+        </div>
+        <div data-sheets class="sheets relative cursor-pointer" aria-hidden="true">
+          {highlights.map((h, i) => (
+            <div data-sheet class="sheet absolute inset-0 flex flex-col bg-white px-10 pt-9 pb-7" style={`z-index:${total - i}`}>
+              <div class="flex min-h-0 flex-1 items-center"><div class="drawing mx-auto w-full"><Drawing picture={h.picture} id={`pad-${i}`} /></div></div>
+              <p class="mt-6 flex items-center gap-7 border-t border-stone pt-5">{h.logos.map((l) => <Logo id={l} class="h-10" />)}</p>
             </div>
-          </article>
-        </li>
-      ))}
-    </ul>
+          ))}
+        </div>
+        <div class="mt-5 flex items-center gap-3 text-white">
+          <button type="button" data-turn="-1" aria-label="Previous highlight" class="turn"><svg viewBox="0 0 16 16" class="size-4" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M2 11l6-6 6 6" /></svg></button>
+          <button type="button" data-turn="1" aria-label="Next highlight" class="turn"><svg viewBox="0 0 16 16" class="size-4" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M2 5l6 6 6-6" /></svg></button>
+          <p class="ml-2 tabular-nums"><span data-page>1</span> of {total}</p>
+        </div>
+      </div>
+    </div>
   </div>
 </section>
-<style is:global>
-  /* Cards pile up like a file: each one stops a little lower than the last. */
-  .cards { display: grid; gap: 1.25rem; perspective: 1400px; }
-  .on-paper .cards h3.text-white { color: #fff; }
-  @media (min-width: 768px) and (min-height: 561px) { .card { position: sticky; top: calc(5rem + var(--i) * 0.75rem); } }
-  .card article { box-shadow: 0 -1px 0 rgb(14 27 51 / 0.12), 0 14px 30px -18px rgb(14 27 51 / 0.45); transform-origin: 50% 0; }
+<style>
+  .pad { display: none; }
+  .turn { display: grid; width: 2.75rem; height: 2.75rem; place-items: center; border: 1px solid rgb(255 255 255 / 0.4); border-radius: 999px; cursor: pointer; transition: background-color 250ms, color 250ms, opacity 250ms; }
+  .turn:hover:not(:disabled) { background: var(--color-accent); border-color: var(--color-accent); color: var(--color-pine); }
+  .turn:disabled { opacity: 0.35; cursor: default; }
+  /* The pad needs room, scripts and motion. Without them each note keeps its own drawing. */
+  @media (min-width: 1024px) and (min-height: 560px) and (prefers-reduced-motion: no-preference) and (scripting: enabled) {
+    .spread { display: grid; grid-template-columns: 1fr 1.12fr; gap: 5rem; padding-block: 0; }
+    .own { display: none; }
+    .pad { display: block; }
+    .desk { --sheet: min(30rem, 100svh - 12.5rem); top: calc(3.5rem + (100svh - 3.5rem - var(--sheet) - 5.75rem) / 2); perspective: 1700px; perspective-origin: 50% 20%; margin-block: calc((100svh - 3.5rem - var(--sheet) - 5.75rem) / 2); }
+    .sheets { height: var(--sheet); transform-style: preserve-3d; }
+    .sheet { transform-origin: 50% 0; backface-visibility: hidden; box-shadow: 0 1px 0 var(--color-stone); transition: transform 850ms cubic-bezier(0.5, 0.05, 0.3, 1), visibility 0s; }
+    .sheet[data-turned] { transform: rotateX(112deg); visibility: hidden; transition-delay: 0s, 850ms; }
+    .drawing { max-width: min(27rem, calc((var(--sheet) - 11rem) * 1.42)); }
+    .notes { position: relative; }
+    .notes h2 { position: absolute; top: 5.5rem; }
+    /* First and last notes can reach the middle of the screen. */
+    .notes .notes-list { grid-template-columns: 1fr; gap: 0; margin-top: 0; padding-block: calc(50svh - 9rem); }
+    .note { display: flex; min-height: 21rem; flex-direction: column; justify-content: center; opacity: 0.7; transition: opacity 400ms; }
+    .note[data-active] { opacity: 1; }
+  }
 </style>

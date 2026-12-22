@@ -25,9 +25,9 @@ const fonts = `@font-face{font-family:News;src:url(${file('newsreader')});font-w
 
 const photo = pathToFileURL(join(root, 'public', hero.photo.src)).href;
 const og = `<!doctype html><meta charset="utf-8"><style>${fonts}
-*{margin:0;box-sizing:border-box}body{width:1200px;height:630px;background:#0b3f94;color:#fff;font-family:Sans;overflow:hidden;position:relative}
+*{margin:0;box-sizing:border-box}body{width:1200px;height:630px;background:#0d4c3d;color:#fff;font-family:Sans;overflow:hidden;position:relative}
 div{position:absolute;left:60px;top:0;bottom:0;width:520px;display:flex;flex-direction:column;justify-content:center}
-h1{font:500 76px/1.04 News;letter-spacing:-.02em}p{font-size:32px;line-height:1.3;margin-top:26px;color:#93c83d}
+h1{font:500 76px/1.04 News;letter-spacing:-.02em}p{font-size:32px;line-height:1.3;margin-top:26px;color:#dcc087}
 img{position:absolute;right:0;top:0;height:630px}</style>
 <img src="${photo}"><div><h1>${esc(hero.name)}</h1><p>${esc(hero.headline)}</p></div>`;
 

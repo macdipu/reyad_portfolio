@@ -1,4 +1,4 @@
-import { CylinderGeometry, EdgesGeometry, Group, LineBasicMaterial, LineSegments, Mesh, MeshBasicMaterial, MeshStandardMaterial } from 'three';
+import { Color, CylinderGeometry, EdgesGeometry, Group, LineBasicMaterial, LineSegments, MathUtils, Mesh, MeshBasicMaterial, MeshStandardMaterial } from 'three';
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
 import { createView } from '../../shared/motion/view';
 
@@ -10,16 +10,20 @@ export function createPapers(canvas: HTMLCanvasElement, still: boolean) {
   const spiral = new Group();
   const treads: Group[] = [];
   const shape = new RoundedBoxGeometry(1.5, 0.17, 0.62, 3, 0.05);
-  const passed = new MeshStandardMaterial({ color: '#93c83d', roughness: 0.38, metalness: 0.2 });
-  const newest = new MeshStandardMaterial({ color: '#ffffff', roughness: 0.34, metalness: 0.05 });
-  const ahead = new MeshBasicMaterial({ color: '#ffffff', transparent: true, opacity: 0.07, depthWrite: false });
-  const outline = new LineBasicMaterial({ color: '#86a8e6' });
+  // Passed treads lighten from deep emerald to jade as they climb. The newest one turns gold.
+  const low = new Color('#0a4033');
+  const high = new Color('#4c9f84');
+  const gold = new Color('#d9b264');
+  const passed = Array.from({ length: completed }, (_, i) => new MeshStandardMaterial({ color: low.clone().lerp(high, i / Math.max(1, completed - 1)), roughness: 0.36, metalness: 0.08 }));
+  const newest = passed[completed - 1];
+  const ahead = new MeshBasicMaterial({ color: '#0d4c3d', transparent: true, opacity: 0.07, depthWrite: false });
+  const outline = new LineBasicMaterial({ color: '#0d4c3d' });
   const edges = new EdgesGeometry(new RoundedBoxGeometry(1.5, 0.17, 0.62, 1, 0.01), 30);
 
   for (let i = 0; i < total; i++) {
     const tread = new Group();
     const done = i < completed;
-    const mesh = new Mesh(shape, done ? (i === completed - 1 ? newest : passed) : ahead);
+    const mesh = new Mesh(shape, done ? passed[i] : ahead);
     mesh.castShadow = mesh.receiveShadow = done;
     mesh.position.x = 0.86;
     tread.add(mesh);
@@ -28,16 +32,18 @@ export function createPapers(canvas: HTMLCanvasElement, still: boolean) {
       line.position.x = 0.86;
       tread.add(line);
     }
-    tread.rotation.y = i * -0.46;
     tread.userData.y = (i - (total - 1) / 2) * rise;
     treads.push(tread);
     spiral.add(tread);
   }
-  const pole = new Mesh(new CylinderGeometry(0.1, 0.1, total * rise + 0.2, 24), passed);
+  const height = total * rise + 0.2;
+  const pole = new Mesh(new CylinderGeometry(0.075, 0.075, height, 32).translate(0, height / 2, 0), new MeshStandardMaterial({ color: '#052820', roughness: 0.28, metalness: 0.25 }));
+  pole.position.y = -height / 2;
   pole.castShadow = true;
   spiral.add(pole);
 
-  // Treads land one by one as the reader climbs the timeline beside the spiral.
+  // The stair unfolds as the reader climbs the timeline beside it: each tread swings
+  // out of the one below on a soft spring, and the pole grows with them.
   const climb = document.querySelector<HTMLElement>('[data-climb]')!;
   const reached = () => {
     const wide = innerWidth >= 1024;
@@ -46,7 +52,8 @@ export function createPapers(canvas: HTMLCanvasElement, still: boolean) {
     const length = wide ? Math.max(1, box.height - innerHeight * 0.35) : innerHeight * 0.55;
     return Math.min(1, Math.max(0, (from - box.top) / length));
   };
-  const down: number[] = treads.map(() => (still ? 1 : 0));
+  const open: number[] = treads.map(() => (still ? 1 : 0));
+  const speed: number[] = treads.map(() => 0);
   let dragged = 0;
   let turn = 0;
   const step = (dt: number) => {
@@ -54,11 +61,17 @@ export function createPapers(canvas: HTMLCanvasElement, still: boolean) {
     let moving = false;
     treads.forEach((t, i) => {
       const want = p * (total + 1) > i + 0.5 ? 1 : 0;
-      down[i] = down[i]! + (want - down[i]!) * (1 - Math.exp(-dt * 7));
-      if (Math.abs(want - down[i]!) > 0.004) moving = true;
-      t.position.y = t.userData.y + (1 - down[i]!) * 6;
-      t.visible = down[i]! > 0.03;
+      speed[i] = speed[i]! + ((want - open[i]!) * 60 - speed[i]! * 12) * dt;
+      open[i] = open[i]! + speed[i]! * dt;
+      if (Math.abs(want - open[i]!) > 0.002 || Math.abs(speed[i]!) > 0.01) moving = true;
+      const o = Math.max(0.001, open[i]!);
+      t.visible = o > 0.02;
+      t.scale.x = o;
+      t.rotation.y = i * -0.46 + (1 - o) * 0.9;
+      t.position.y = t.userData.y - (1 - o) * rise;
     });
+    pole.scale.y = Math.max(0.04, Math.min(1, open.reduce((a, b) => a + b, 0) / total));
+    newest?.color.lerpColors(high, gold, MathUtils.smoothstep(open[completed - 1]!, 0.6, 1));
     const goal = (still ? 0.4 : p * 4.2 - 3.4) + dragged;
     turn += (goal - turn) * (1 - Math.exp(-dt * 4));
     if (still || !dt) turn = goal;

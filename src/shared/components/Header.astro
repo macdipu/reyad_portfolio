@@ -1,25 +1,25 @@
 ---
 import { site } from '../config/site';
 ---
-<header class="sticky top-0 z-30 bg-navy text-white">
+<header class="sticky top-0 z-30 bg-pine text-white">
   <div class="shell flex h-14 items-center justify-between gap-6">
     <a href="#top" class="font-display text-lg font-medium whitespace-nowrap">Reyad Chowdhury</a>
     <nav aria-label="Main" class="relative hidden lg:block">
       <ul class="flex gap-7 text-[0.92rem]">
         {site.nav.map((n) => <li><a data-nav href={`#${n.id}`} class="block py-2 text-mist transition-colors hover:text-white aria-[current]:text-white">{n.label}</a></li>)}
       </ul>
-      <span id="nav-marker" class="pointer-events-none absolute bottom-0.5 left-0 h-0.5 w-[100px] origin-left bg-lime opacity-0 transition duration-500 ease-out" aria-hidden="true"></span>
+      <span id="nav-marker" class="pointer-events-none absolute bottom-0.5 left-0 h-0.5 w-[100px] origin-left bg-accent opacity-0 transition duration-500 ease-out" aria-hidden="true"></span>
     </nav>
     <details id="menu" class="lg:hidden">
       <summary class="cursor-pointer list-none py-2 text-[0.95rem] font-semibold [&::-webkit-details-marker]:hidden"><span class="ink">Menu</span></summary>
-      <nav aria-label="Main" class="menu-sheet absolute inset-x-0 top-full h-[calc(100dvh-3.5rem)] bg-navy">
+      <nav aria-label="Main" class="menu-sheet absolute inset-x-0 top-full h-[calc(100dvh-3.5rem)] bg-pine">
         <ul class="shell pt-6">
-          {site.nav.map((n, i) => <li class="menu-item border-b border-navy-raised" style={`--i:${i}`}><a href={`#${n.id}`} class="block py-3.5 font-display text-2xl">{n.label}</a></li>)}
+          {site.nav.map((n, i) => <li class="menu-item border-b border-pine-raised" style={`--i:${i}`}><a href={`#${n.id}`} class="block py-3.5 font-display text-2xl">{n.label}</a></li>)}
         </ul>
       </nav>
     </details>
   </div>
-  <span data-progress class="absolute bottom-0 left-0 h-px w-full origin-left scale-x-0 bg-lime" aria-hidden="true"></span>
+  <span data-progress class="absolute bottom-0 left-0 h-px w-full origin-left scale-x-0 bg-accent" aria-hidden="true"></span>
 </header>
 <style>
   @media (prefers-reduced-motion: no-preference) {

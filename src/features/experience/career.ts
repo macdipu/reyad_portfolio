@@ -5,14 +5,15 @@ import {
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
 import { createView } from '../../shared/motion/view';
 
-const COLORS = ['#93c83d', '#dfe8f8', '#86a8e6', '#3f6fc9'];
+const COLORS = ['#dcc087', '#eef1ec', '#8dbba7', '#3b8068'];
+const BETWEEN = '#87938e';
 const ANGLES = [0.75, -0.55, 0.6, -0.5];
 const month = (text: string) => {
   const [y, m] = text.split('-').map(Number);
   return y! * 12 + m! - 1;
 };
 
-/** The career as a staircase: one step per month, a hole where there was no job. */
+/** The career as a staircase: one step per month, plain grey where there was no job. */
 export function createCareer(canvas: HTMLCanvasElement, still: boolean) {
   const now = new Date();
   const items = [...document.querySelectorAll<HTMLElement>('[data-role]')];
@@ -27,7 +28,11 @@ export function createCareer(canvas: HTMLCanvasElement, still: boolean) {
   const at = (i: number, out = new Vector3()) => out.set(Math.sin(i * 0.085) * 2.9, i * 0.15, i * -0.5);
   const heading = (i: number) => Math.atan2(Math.cos(i * 0.085) * 0.2465, -0.5);
 
-  const steps = roles.flatMap((r, role) => Array.from({ length: r.to - r.from + 1 }, (_, n) => ({ role, i: r.from + n, lift: 0 })));
+  // Months outside every role get the last colour, which belongs to no role.
+  const steps = Array.from({ length: last - first + 1 }, (_, i) => {
+    const role = roles.findIndex((r) => i >= r.from && i <= r.to);
+    return { role: role < 0 ? roles.length : role, i, lift: 0 };
+  });
   const mesh = new InstancedMesh(
     new RoundedBoxGeometry(2.5, 0.46, 0.5, 3, 0.07),
     new MeshStandardMaterial({ roughness: 0.4, metalness: 0.06 }),
@@ -62,8 +67,8 @@ export function createCareer(canvas: HTMLCanvasElement, still: boolean) {
   const dummy = new Object3D();
   const target = new Vector3();
   const p = new Vector3();
-  const colors = COLORS.map((c) => new Color(c));
-  const dimmed = colors.map((c) => c.clone().lerp(new Color('#071f4a'), 0.62));
+  const colors = [...COLORS.slice(0, roles.length), BETWEEN].map((c) => new Color(c));
+  const dimmed = colors.map((c) => c.clone().lerp(new Color('#052820'), 0.62));
   const tint = new Color();
   let distance = 9;
 
@@ -77,7 +82,7 @@ export function createCareer(canvas: HTMLCanvasElement, still: boolean) {
     let settling = false;
 
     steps.forEach((s, n) => {
-      const want = s.role === active ? 1 : 0;
+      const want = s.role === active || (s.role === roles.length && Math.abs(s.i - m) < 4) ? 1 : 0;
       s.lift = dt ? s.lift + (want - s.lift) * (1 - Math.exp(-dt * 6)) : want;
       if (Math.abs(want - s.lift) > 0.01) settling = true;
       at(s.i, dummy.position);
@@ -112,7 +117,7 @@ export function createCareer(canvas: HTMLCanvasElement, still: boolean) {
       else view.camera.setViewOffset(w, h, 0, h * 0.24, w, h);
     },
   });
-  view.scene.fog = new Fog('#071f4a', 13, 32);
+  view.scene.fog = new Fog('#052820', 13, 32);
   Object.assign(view.sun.shadow.camera, { left: -8, right: 8, top: 8, bottom: -8, far: 30 });
   view.scene.add(mesh, ball);
 

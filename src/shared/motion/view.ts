@@ -25,7 +25,7 @@ export function createView(
   renderer.shadowMap.type = PCFShadowMap;
 
   const scene = new Scene();
-  scene.add(new HemisphereLight(new Color('#ffffff'), new Color('#1b417f'), 1.9));
+  scene.add(new HemisphereLight(new Color('#ffffff'), new Color('#1c4a3e'), 1.9));
   const sun = new DirectionalLight('#ffffff', 2.1);
   sun.castShadow = true;
   sun.shadow.mapSize.setScalar(small ? 512 : 1024);

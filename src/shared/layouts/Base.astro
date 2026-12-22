@@ -40,7 +40,7 @@ const person = {
     <link rel="sitemap" href={withBase('/sitemap-index.xml')} />
     <link rel="preload" href={newsreader} as="font" type="font/woff2" crossorigin />
     <link rel="preload" href={instrument} as="font" type="font/woff2" crossorigin />
-    <meta name="theme-color" content="#071f4a" />
+    <meta name="theme-color" content="#052820" />
     <meta property="og:type" content="profile" />
     <meta property="og:title" content={site.title} />
     <meta property="og:description" content={site.description} />
@@ -53,7 +53,7 @@ const person = {
     <script type="application/ld+json" is:inline set:html={JSON.stringify(person)} />
   </head>
   <body id="top">
-    <a href="#main" class="sr-only z-30 bg-lime px-4 py-3 text-navy focus:not-sr-only focus:fixed focus:top-2 focus:left-2">Skip to content</a>
+    <a href="#main" class="sr-only z-30 bg-accent px-4 py-3 text-pine focus:not-sr-only focus:fixed focus:top-2 focus:left-2">Skip to content</a>
     <slot />
   </body>
 </html>

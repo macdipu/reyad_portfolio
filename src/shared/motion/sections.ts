@@ -58,27 +58,14 @@ async function motion() {
     });
   });
 
-  // Expertise: a ledger pulled sideways.
-  mm.add('(min-width: 1024px) and (min-height: 620px)', () => {
-    const view = one('[data-track-view]');
-    const track = one('[data-track]');
-    view.style.overflow = 'visible';
-    view.scrollLeft = 0;
-    view.removeAttribute('tabindex');
-    const distance = () => Math.max(0, track.scrollWidth - document.documentElement.clientWidth);
-    const slide = gsap.timeline({
-      defaults: { ease: 'none' },
-      scrollTrigger: { trigger: '[data-ledger]', start: 'center center+=28', end: () => `+=${distance()}`, pin: true, scrub: 0.5, invalidateOnRefresh: true },
-    });
-    slide.to(track, { x: () => -distance() }, 0).fromTo('[data-track-bar]', { scaleX: 0 }, { scaleX: 1 }, 0);
-    ([...track.children] as HTMLElement[]).forEach((panel, i) => {
-      if (i > 1) gsap.from(all('[data-skill]', panel), { x: 70, stagger: 0.06, ease: 'power2.out', scrollTrigger: { trigger: panel, containerAnimation: slide, start: 'left 98%', end: 'left 55%', scrub: true } });
-    });
-    return () => {
-      view.style.overflow = '';
-      view.setAttribute('tabindex', '0');
-    };
-  });
+  // Expertise: the binders are set down on the shelf one after another.
+  const shelf = one('[data-shelf]');
+  if (below(shelf)) {
+    gsap.from('[data-binder]', { y: 130, rotation: (i) => (i % 2 ? 5 : -5), opacity: 0, transformOrigin: '50% 100%', duration: 0.9, stagger: 0.1, ease: 'back.out(1.3)', clearProps: 'transform,opacity', scrollTrigger: { trigger: shelf, start: 'top 82%', once: true } });
+  }
+  // Opening a binder on a small screen moves everything under it.
+  const refresh = gsap.delayedCall(0.25, () => ScrollTrigger.refresh()).pause();
+  new ResizeObserver(() => refresh.restart(true)).observe(shelf);
 
   // Experience: each card opens from a different edge, then its points are ruled in.
   const edges = ['inset(0 100% 0 0)', 'inset(100% 0 0 0)', 'inset(0 0 100% 0)', 'inset(0 0 0 100%)'];
@@ -88,21 +75,31 @@ async function motion() {
       .from(all('[data-point]', job), { x: i % 2 ? 28 : -28, duration: 0.55, stagger: 0.07, ease: 'power2.out' }, 0.45);
   });
 
-  // Institution logos flip over like tokens.
-  all('[data-logo-tile]').filter(below).forEach((tile) => {
-    gsap.from(tile, { rotationY: -180, transformPerspective: 500, duration: 0.9, delay: 0.35, ease: 'back.out(1.4)', scrollTrigger: { trigger: tile, start: 'top 85%', once: true } });
+  // Institution logos swing open from edge-on, so they are never seen mirrored.
+  // The hero strip has its own entrance.
+  all('main section:not(#hero) [data-logo-tile]').filter(below).forEach((tile) => {
+    gsap.from(tile, { rotationY: -90, transformPerspective: 500, duration: 0.9, delay: 0.35, ease: 'back.out(1.4)', scrollTrigger: { trigger: tile, start: 'top 85%', once: true } });
   });
 
-  // INTAXBD: a white seal is stamped on the page and grows into the section.
+  // INTAXBD: white bars rise like a growth chart, tallest on the right, and join into the page.
   const seal = one('[data-seal]');
   if (below(seal)) {
-    gsap.fromTo(seal, { clipPath: 'circle(7rem at 50% 9rem)' }, {
-      clipPath: () => `circle(${Math.hypot(seal.offsetWidth / 2, seal.offsetHeight)}px at 50% 9rem)`,
-      ease: 'power2.in', onComplete: () => { seal.style.clipPath = ''; },
-      scrollTrigger: { trigger: seal, start: 'top 72%', end: 'top 8%', scrub: 0.4, invalidateOnRefresh: true },
-    });
+    const rise = { p: 0 };
+    const ease = gsap.parseEase('power2.out');
+    const draw = () => {
+      if (rise.p >= 1) { seal.style.clipPath = ''; return; }
+      const bars = innerWidth < 768 ? 4 : 7;
+      const points = Array.from({ length: bars }, (_, i) => {
+        const late = ((bars - 1 - i) / (bars - 1)) * 0.45;
+        const top = innerHeight * 0.8 * (1 - ease(gsap.utils.clamp(0, 1, (rise.p - late) / 0.55)));
+        return `${(i / bars) * 100}% ${top}px, ${((i + 1) / bars) * 100}% ${top}px`;
+      });
+      seal.style.clipPath = `polygon(0% 100%, ${points.join(', ')}, 100% 100%)`;
+    };
+    draw();
+    gsap.to(rise, { p: 1, ease: 'none', onUpdate: draw, scrollTrigger: { trigger: seal, start: 'top 95%', end: 'top 12%', scrub: 0.4 } });
     // The logo is drawn along the slope of its own arrow.
-    gsap.fromTo('[data-logo]', { clipPath: 'polygon(0% 0%, 0% 0%, -40% 100%, -40% 100%)' }, { clipPath: 'polygon(0% 0%, 140% 0%, 100% 100%, -40% 100%)', duration: 1.3, ease: 'power3.inOut', clearProps: 'clipPath', scrollTrigger: { trigger: seal, start: 'top 45%', once: true } });
+    gsap.fromTo('[data-logo]', { clipPath: 'polygon(0% 0%, 0% 0%, -40% 100%, -40% 100%)' }, { clipPath: 'polygon(0% 0%, 140% 0%, 100% 100%, -40% 100%)', duration: 1.3, ease: 'power3.inOut', clearProps: 'clipPath', scrollTrigger: { trigger: seal, start: 'top 22%', once: true } });
   }
   gsap.to('[data-seal] [data-ring="a"]', { rotation: 120, svgOrigin: '0 0', ease: 'none', scrollTrigger: { trigger: seal, start: 'top bottom', end: 'bottom top', scrub: 0.8 } });
   gsap.to('[data-seal] [data-ring="b"]', { rotation: -160, svgOrigin: '0 0', ease: 'none', scrollTrigger: { trigger: seal, start: 'top bottom', end: 'bottom top', scrub: 0.8 } });
@@ -113,27 +110,77 @@ async function motion() {
       .from('[data-step-dot]', { scale: 0, duration: 0.12, stagger: 0.165, ease: 'back.out(3)' }, 0);
   });
 
-  // Highlights: cards pile up and tip back; figures count, diagrams build.
-  const cards = all('[data-card]');
-  mm.add('(min-width: 768px) and (min-height: 561px)', () => cards.slice(0, -1).forEach((card, i) => {
-    gsap.to(card.firstElementChild, { scale: 0.94, rotationX: -5, ease: 'none', scrollTrigger: { trigger: cards[i + 1]!, start: 'top 85%', end: 'top 20%', scrub: true } });
-  }));
-  all('[data-draw]').filter(below).forEach((svg) => {
-    const kind = svg.dataset.draw;
-    const trigger = { trigger: svg, start: 'top 85%', once: true };
-    if (kind === 'risk') gsap.from(svg.children, { scale: 0, transformOrigin: '50% 50%', duration: 0.45, stagger: { each: 0.035, grid: [5, 5], from: 20 }, ease: 'back.out(1.7)', scrollTrigger: trigger });
-    if (kind === 'chain') {
-      gsap.timeline({ scrollTrigger: trigger })
-        .fromTo(all('[data-stroke]', svg), { strokeDasharray: 1, strokeDashoffset: 1 }, { strokeDashoffset: 0, duration: 1.2, ease: 'power1.inOut' })
-        .from(all('circle', svg), { scale: 0, transformOrigin: '50% 50%', duration: 0.4, stagger: 0.3, ease: 'back.out(2)' }, 0);
+  // Highlights: every drawing builds itself. On the pad it plays each time its sheet is turned to.
+  const build = (svg: Element) => {
+    const kind = (svg as SVGElement).dataset.draw;
+    const strokes = all('[data-stroke]', svg);
+    const centre = '50% 50%';
+    const t = gsap.timeline({ paused: true });
+    const line = (vars: gsap.TweenVars, at = 0) => t.fromTo(strokes, { strokeDasharray: 1, strokeDashoffset: 1 }, { strokeDashoffset: 0, ...vars }, at);
+    const dots = (stagger: number, at = 0) => t.from(all('circle', svg), { scale: 0, transformOrigin: centre, duration: 0.4, stagger, ease: 'back.out(2)' }, at);
+    if (kind === 'risk') t.from(svg.children, { scale: 0, transformOrigin: centre, duration: 0.45, stagger: { each: 0.035, grid: [5, 5], from: 20 }, ease: 'back.out(1.7)' });
+    if (kind === 'checks') line({ duration: 0.4, stagger: 0.22, ease: 'power2.out' });
+    if (kind === 'forms') t.from(svg.children, { y: 60, rotation: (i) => (i - 1) * 14, opacity: 0, transformOrigin: '50% 100%', duration: 0.8, stagger: 0.14, ease: 'back.out(1.5)' });
+    if (kind === 'match') {
+      t.from(all('[data-bar]', svg), { scaleX: 0, transformOrigin: '0% 50%', duration: 0.45, stagger: 0.07, ease: 'power2.out' });
+      line({ duration: 0.4, stagger: 0.16, ease: 'power1.inOut' }, 0.45);
+      t.from(all('[data-tick]', svg), { scale: 0, transformOrigin: centre, duration: 0.4, stagger: 0.16, ease: 'back.out(2.4)' }, 0.65);
     }
+    if (kind === 'loop') {
+      dots(0.3);
+      t.from(all('text', svg), { opacity: 0, duration: 0.3, stagger: 0.3 }, 0.1);
+      line({ duration: 0.3, stagger: 0.3, ease: 'none' }, 0.2);
+    }
+    if (kind === 'network') { line({ duration: 0.5, stagger: 0.07, ease: 'power1.inOut' }); dots(0.07); }
+    if (kind === 'chain') { line({ duration: 1.2, ease: 'power1.inOut' }); dots(0.3); }
+    if (kind === 'people') t.fromTo(all('[data-crowd]', svg), { clipPath: 'inset(0% 0% 100% 0%)' }, { clipPath: 'inset(0% 0% 0% 0%)', duration: 1.6, ease: 'steps(25)' });
+    // Run to the end and back once, so that every part waits in its starting state.
+    return t.progress(1).progress(0);
+  };
+  const pad = one('[data-pad]');
+  const notes = all('[data-note]');
+  mm.add('(min-width: 1024px) and (min-height: 560px)', () => {
+    const sheets = all('[data-sheet]', pad);
+    const plays = sheets.map((sheet) => build(sheet.querySelector('svg')!));
+    const turns = all('[data-turn]', pad) as HTMLButtonElement[];
+    const page = one('[data-page]');
+    let active = -1;
+    const show = (n: number) => {
+      if (n === active) return;
+      active = n;
+      sheets.forEach((sheet, i) => sheet.toggleAttribute('data-turned', i < n));
+      notes.forEach((note, i) => note.toggleAttribute('data-active', i === n));
+      plays.forEach((play, i) => { if (i !== n && play.isActive()) play.progress(1); });
+      gsap.delayedCall(0.3, () => { if (active === n) plays[n]!.restart(); });
+      page.textContent = String(n + 1);
+      turns[0]!.disabled = n === 0;
+      turns[1]!.disabled = n === notes.length - 1;
+    };
+    const go = (n: number) => {
+      const note = notes[gsap.utils.clamp(0, notes.length - 1, n)]!.getBoundingClientRect();
+      scrollTo({ top: scrollY + note.top + note.height / 2 - (innerHeight + 56) / 2, behavior: 'smooth' });
+    };
+    show(0);
+    notes.forEach((note, i) => ScrollTrigger.create({ trigger: note, start: 'top center+=28', end: 'bottom center+=28', onToggle: (self) => { if (self.isActive) show(i); } }));
+    // The first drawing waits until the pad is in view.
+    ScrollTrigger.create({ trigger: pad, start: 'top 45%', once: true, onEnter: () => { if (active === 0) plays[0]!.restart(); } });
+    const stop = new AbortController();
+    turns.forEach((b) => b.addEventListener('click', () => go(active + Number(b.dataset.turn)), { signal: stop.signal }));
+    one('[data-sheets]').addEventListener('click', () => go(active + 1), { signal: stop.signal });
+    return () => stop.abort();
+  });
+  mm.add('(max-width: 1023px), (max-height: 559px)', () => {
+    all('.own [data-draw]').filter(below).forEach((svg) => {
+      const play = build(svg);
+      ScrollTrigger.create({ trigger: svg, start: 'top 80%', once: true, onEnter: () => play.play() });
+    });
   });
   all('[data-count]').filter(below).forEach((el) => {
     const end = Number(el.dataset.count);
     const now = { v: 0 };
     gsap.to(now, {
       v: end, duration: 1.4, ease: 'power2.out', scrollTrigger: { trigger: el, start: 'top 88%', once: true },
-      onUpdate: () => { el.textContent = `${Math.round(now.v)}${el.dataset.suffix}`; },
+      onUpdate: () => { el.textContent = `${Math.round(now.v).toLocaleString('en')}${el.dataset.suffix}`; },
     });
   });
 
@@ -144,7 +191,7 @@ async function motion() {
     gsap.from(chars, { yPercent: 100, duration: 0.7, stagger: 0.07, ease: 'power3.out', scrollTrigger: { trigger: year, start: 'top 84%', once: true } });
   });
   all('[data-files]').filter(below).forEach((list) => {
-    gsap.from(list.children, { rotationX: -80, transformOrigin: '50% 0', transformPerspective: 700, duration: 0.7, stagger: 0.08, ease: 'power3.out', scrollTrigger: { trigger: list, start: 'top 86%', once: true } });
+    gsap.from(list.children, { rotationX: -90, transformOrigin: '50% 0', transformPerspective: 700, duration: 0.7, stagger: 0.08, ease: 'power3.out', scrollTrigger: { trigger: list, start: 'top 86%', once: true } });
   });
 
   // Contact: the last page swings up flat, the words settle and the rows are ruled.
