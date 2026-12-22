@@ -22,7 +22,7 @@ const spines = [
           <h3 class="flex shrink-0">
             <button type="button" id={`binder-${i}`} aria-expanded={i === 0 ? 'true' : 'false'} aria-controls={`page-${i}`} class:list={['spine flex w-full cursor-pointer items-center gap-4 p-3 lg:w-[5.25rem] lg:flex-col lg:px-3.5 lg:pt-6 lg:pb-5', spines[i % spines.length]]}>
               <span class="label flex flex-1 items-center bg-paper px-4 py-2.5 font-display text-left text-xl leading-tight font-medium text-pine lg:w-full lg:justify-center lg:px-0 lg:py-4">{g.group}</span>
-              <span class="ring grid size-10 shrink-0 place-items-center rounded-full border-2 border-current text-[0.95rem] font-semibold tabular-nums" aria-hidden="true">{g.skills.length}</span>
+              <span class="count grid size-10 shrink-0 place-items-center rounded-full border-2 border-current text-[0.95rem] font-semibold tabular-nums" aria-hidden="true">{g.skills.length}</span>
             </button>
           </h3>
           <div id={`page-${i}`} role="region" aria-labelledby={`binder-${i}`} class="page bg-white">
@@ -62,8 +62,8 @@ const spines = [
 <style>
   .shelf { container-type: inline-size; }
   .spine { position: relative; transition: translate 350ms cubic-bezier(0.2, 0.8, 0.2, 1); }
-  .ring { transition: background-color 300ms, color 300ms; }
-  .binder[data-open] .ring { background: var(--color-paper); border-color: var(--color-paper); color: var(--color-pine); }
+  .count { transition: background-color 300ms, color 300ms; }
+  .binder[data-open] .count { background: var(--color-paper); border-color: var(--color-paper); color: var(--color-pine); }
   /* A closed page is hidden from the keyboard and from screen readers too. */
   .page { display: grid; grid-template-rows: 0fr; visibility: hidden; transition: grid-template-rows 450ms cubic-bezier(0.3, 0.8, 0.2, 1), width 650ms cubic-bezier(0.3, 0.8, 0.2, 1), visibility 0s 450ms; }
   .binder[data-open] .page { grid-template-rows: 1fr; visibility: visible; transition-delay: 0s; }
@@ -97,13 +97,13 @@ const spines = [
   }
   @media (hover: hover) {
     .skill:hover .skill-name { translate: 0.35rem 0; }
-    .binder:not([data-open]) .spine:hover .ring { background: var(--color-paper); border-color: var(--color-paper); color: var(--color-pine); }
+    .binder:not([data-open]) .spine:hover .count { background: var(--color-paper); border-color: var(--color-paper); color: var(--color-pine); }
   }
   @media (hover: hover) and (min-width: 1024px) { .binder:not([data-open]) .spine:hover { translate: 0 -0.75rem; } }
   @media (prefers-reduced-motion: no-preference) {
     .binder[data-turned] .skill { animation: file-in 500ms cubic-bezier(0.2, 0.8, 0.2, 1) backwards; animation-delay: calc(160ms + var(--n) * 35ms); }
   }
-  @media (prefers-reduced-motion: reduce) { .spine, .page, .ring, .pick, .pick::before, .skill-name, .note { transition: none !important; } }
+  @media (prefers-reduced-motion: reduce) { .spine, .page, .count, .pick, .pick::before, .skill-name, .note { transition: none !important; } }
   /* Without scripts every binder lies open, one under the other. */
   @media (scripting: none) {
     .shelf { flex-direction: column; height: auto; }

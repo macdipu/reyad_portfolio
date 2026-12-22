@@ -5,5 +5,4 @@ export const contact = {
   email: 'reyad.du.fin@gmail.com',
   linkedin: { label: 'linkedin.com/in/md-reyad-chowdhury', url: 'https://linkedin.com/in/md-reyad-chowdhury' },
   location: 'Dhaka, Bangladesh',
-  references: 'References available on request',
 };

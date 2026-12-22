@@ -29,7 +29,7 @@ async function motion() {
   ]);
   gsap.registerPlugin(ScrollTrigger, SplitText);
   await document.fonts.ready;
-  const one = (s: string) => document.querySelector<HTMLElement>(s)!;
+  const one = (s: string, root: ParentNode = document) => root.querySelector<HTMLElement>(s)!;
   const all = (s: string, root: ParentNode = document) => [...root.querySelectorAll<HTMLElement>(s)];
   // Anything already on screen is left alone, so nothing blinks out after load.
   const below = (el: Element) => el.getBoundingClientRect().top > innerHeight * 0.92;
@@ -77,7 +77,7 @@ async function motion() {
 
   // Institution logos swing open from edge-on, so they are never seen mirrored.
   // The hero strip has its own entrance.
-  all('main section:not(#hero, #expertise) [data-logo-tile]').filter(below).forEach((tile) => {
+  all('main section:not(#hero, #expertise) [data-logo-tile]').filter((tile) => below(tile) && !tile.closest('[data-crest], [data-cert]')).forEach((tile) => {
     gsap.from(tile, { rotationY: -90, transformPerspective: 500, duration: 0.9, delay: 0.35, ease: 'back.out(1.4)', scrollTrigger: { trigger: tile, start: 'top 85%', once: true } });
   });
 
@@ -190,9 +190,24 @@ async function motion() {
     const { chars } = SplitText.create(year, { type: 'chars', mask: 'chars', aria: 'none' });
     gsap.from(chars, { yPercent: 100, duration: 0.7, stagger: 0.07, ease: 'power3.out', scrollTrigger: { trigger: year, start: 'top 84%', once: true } });
   });
-  all('[data-files]').filter(below).forEach((list) => {
-    gsap.from(list.children, { rotationX: -90, transformOrigin: '50% 0', transformPerspective: 700, duration: 0.7, stagger: 0.08, ease: 'power3.out', scrollTrigger: { trigger: list, start: 'top 86%', once: true } });
+  // Certificates are laid on the desk, then each one is sealed.
+  all('[data-cert]').filter(below).forEach((cert, i) => {
+    gsap.timeline({ delay: (i % 3) * 0.12, scrollTrigger: { trigger: cert, start: 'top 86%', once: true } })
+      .from(cert, { y: 90, rotation: i % 2 ? 4 : -4, opacity: 0, duration: 0.8, ease: 'power3.out', clearProps: 'transform,opacity' })
+      .from(one('[data-seal-mark]', cert), { scale: 2.4, rotation: -50, opacity: 0, duration: 0.45, ease: 'power3.in' }, 0.55)
+      .fromTo(cert.firstElementChild, { y: 0 }, { y: 3, duration: 0.07, repeat: 1, yoyo: true }, 1);
   });
+  // Crests turn into view on their shelf, then light runs across the gold.
+  const honours = one('[data-honours]');
+  const shine = (crest: Element) => gsap.fromTo(crest.querySelector('[data-shine]'), { x: 0 }, { x: 340, duration: 1.1, ease: 'power2.inOut', overwrite: true });
+  if (below(honours)) {
+    gsap.timeline({ scrollTrigger: { trigger: honours, start: 'top 75%', once: true } })
+      .from('[data-honour-line]', { scaleX: 0, duration: 0.5, stagger: 0.15, ease: 'power2.inOut' })
+      .from('[data-crest]', { rotationY: -110, y: 24, opacity: 0, duration: 1.3, stagger: 0.18, ease: 'back.out(1.3)' }, 0.25)
+      .add(() => all('[data-crest]').forEach((crest, i) => gsap.delayedCall(i * 0.18, shine, [crest])), 1.1)
+      .from('[data-honour] > p', { y: 22, opacity: 0, duration: 0.6, stagger: 0.09, ease: 'power2.out' }, 0.8);
+    gsap.fromTo(honours.querySelector('svg'), { rotation: -30 }, { rotation: 40, ease: 'none', scrollTrigger: { trigger: honours, start: 'top bottom', end: 'bottom top', scrub: 0.6 } });
+  }
 
   // Contact: the last page swings up flat, the words settle and the rows are ruled.
   const close = one('[data-close]');
@@ -208,6 +223,26 @@ async function motion() {
   }
 
   if (matchMedia('(hover: hover)').matches) {
+    all('[data-crest]').forEach((crest) => {
+      const turn = gsap.quickTo(crest, 'rotationY', { duration: 0.6, ease: 'power3' });
+      const stand = crest.parentElement!;
+      stand.addEventListener('pointerenter', () => shine(crest));
+      stand.addEventListener('pointermove', (e) => {
+        const b = stand.getBoundingClientRect();
+        turn(((e.clientX - b.left) / b.width - 0.5) * 50);
+      });
+      stand.addEventListener('pointerleave', () => turn(0));
+    });
+    all('[data-tilt]').forEach((sheet) => {
+      const x = gsap.quickTo(sheet, 'rotationY', { duration: 0.5, ease: 'power3' });
+      const y = gsap.quickTo(sheet, 'rotationX', { duration: 0.5, ease: 'power3' });
+      sheet.addEventListener('pointermove', (e) => {
+        const b = sheet.parentElement!.getBoundingClientRect();
+        x(((e.clientX - b.left) / b.width - 0.5) * 9);
+        y(((e.clientY - b.top) / b.height - 0.5) * -9);
+      });
+      sheet.addEventListener('pointerleave', () => { x(0); y(0); });
+    });
     all('[data-magnetic]').forEach((button) => {
       const x = gsap.quickTo(button, 'x', { duration: 0.4, ease: 'power3' });
       const y = gsap.quickTo(button, 'y', { duration: 0.4, ease: 'power3' });
