@@ -2,7 +2,7 @@ import type { LogoId } from '../../shared/config/logos';
 
 export interface Skill { name: string; note: string; logo?: LogoId }
 
-// Notes come from the CV and intaxbd.com. The regulatory notes say what each law covers.
+// Notes come from the CV and intaxbd.com. Notes on laws, ISA and ethics say what each one covers.
 export const expertise: { group: string; skills: Skill[]; proof: { href: string; label: string } }[] = [
   {
     group: 'Governance and compliance',
@@ -37,7 +37,6 @@ export const expertise: { group: string; skills: Skill[]; proof: { href: string;
     group: 'Finance and controllership',
     skills: [
       { name: 'Planning, budgeting and reporting', note: 'Built on an MBA and a BBA in Finance from the University of Dhaka.', logo: 'du' },
-      { name: 'IFRS, ISA and Code of Ethics', note: 'Two IAS and IFRS masterclasses with DRC, ICAB, including IFRS 15 and IFRS 18.', logo: 'icab' },
       { name: 'Tax and VAT compliance', note: 'Income tax planning, return preparation and VAT compliance as Managing Partner.', logo: 'intaxbd' },
       { name: 'Reconciliation', note: 'Bank, stock and asset reconciliations, with physical verification.', logo: 'icab' },
       { name: 'Financial and data analysis', note: 'Certified in Advanced Excel for data analysis, reporting and AI-assisted productivity.', logo: 'icab' },
@@ -45,14 +44,18 @@ export const expertise: { group: string; skills: Skill[]; proof: { href: string;
     proof: { href: '#intaxbd', label: 'See it at INTAXBD' },
   },
   {
-    group: 'Regulatory framework',
+    group: 'Standards and regulations',
     skills: [
+      { name: 'IFRS', note: 'International Financial Reporting Standards. Masterclasses with DRC, ICAB covered IFRS 15 on revenue and IFRS 18 on presentation and disclosure.', logo: 'icab' },
+      { name: 'IAS', note: 'International Accounting Standards. Masterclasses with DRC, ICAB covered IAS 10, 12, 16, 23, 37, 38 and 40.', logo: 'icab' },
+      { name: 'ISA', note: 'International Standards on Auditing: how an audit is planned, evidenced and reported.' },
+      { name: 'Code of Ethics', note: 'Integrity, objectivity, competence, confidentiality and professional behaviour.' },
       { name: 'Companies Act', note: 'How companies in Bangladesh are formed, run, audited and wound up.' },
       { name: 'BSEC guidelines', note: 'Rules for listed companies from the Bangladesh Securities and Exchange Commission.' },
       { name: 'Financial Reporting Act', note: 'Standards and oversight for financial reporting and auditing in Bangladesh.' },
       { name: 'Labour Act', note: 'Employment terms, wages, working hours and workplace safety.' },
     ],
-    proof: { href: '#experience', label: 'See it in Experience' },
+    proof: { href: '#credentials', label: 'See the certifications' },
   },
   {
     group: 'Leadership',
