@@ -1,10 +1,11 @@
 ---
 import '../styles/global.css';
-import besley from '@fontsource-variable/besley/files/besley-latin-wght-normal.woff2?url';
-import franklin from '@fontsource-variable/libre-franklin/files/libre-franklin-latin-wght-normal.woff2?url';
+import newsreader from '@fontsource-variable/newsreader/files/newsreader-latin-wght-normal.woff2?url';
+import instrument from '@fontsource-variable/instrument-sans/files/instrument-sans-latin-wght-normal.woff2?url';
 import { site } from '../config/site';
 import { withBase } from '../config/url';
 import { hero } from '../../features/hero/hero.data';
+import { intaxbd } from '../../features/intaxbd/intaxbd.data';
 import { contact } from '../../features/contact/contact.data';
 
 const canonical = new URL(withBase('/'), Astro.site);
@@ -19,7 +20,10 @@ const person = {
   image: new URL(withBase(hero.photo.src), Astro.site).href,
   email: `mailto:${contact.email}`,
   sameAs: [contact.linkedin.url],
-  worksFor: { '@type': 'Organization', name: site.employer },
+  worksFor: [
+    { '@type': 'Organization', name: site.employer },
+    { '@type': 'Organization', name: intaxbd.name, url: intaxbd.url },
+  ],
   alumniOf: { '@type': 'CollegeOrUniversity', name: 'University of Dhaka' },
   address: { '@type': 'PostalAddress', addressLocality: 'Dhaka', addressCountry: 'BD' },
 };
@@ -34,9 +38,9 @@ const person = {
     <link rel="canonical" href={canonical} />
     <link rel="icon" href={withBase('/favicon.svg')} type="image/svg+xml" />
     <link rel="sitemap" href={withBase('/sitemap-index.xml')} />
-    <link rel="preload" href={besley} as="font" type="font/woff2" crossorigin />
-    <link rel="preload" href={franklin} as="font" type="font/woff2" crossorigin />
-    <meta name="theme-color" content="#14284b" />
+    <link rel="preload" href={newsreader} as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href={instrument} as="font" type="font/woff2" crossorigin />
+    <meta name="theme-color" content="#071f4a" />
     <meta property="og:type" content="profile" />
     <meta property="og:title" content={site.title} />
     <meta property="og:description" content={site.description} />
@@ -49,7 +53,7 @@ const person = {
     <script type="application/ld+json" is:inline set:html={JSON.stringify(person)} />
   </head>
   <body id="top">
-    <a href="#main" class="sr-only z-30 bg-navy px-4 py-3 text-white focus:not-sr-only focus:fixed focus:top-2 focus:left-2">Skip to content</a>
+    <a href="#main" class="sr-only z-30 bg-lime px-4 py-3 text-navy focus:not-sr-only focus:fixed focus:top-2 focus:left-2">Skip to content</a>
     <slot />
   </body>
 </html>

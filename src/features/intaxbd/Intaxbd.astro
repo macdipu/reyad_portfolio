@@ -1,0 +1,66 @@
+---
+import Rosette from '../../shared/components/Rosette.astro';
+import { logos } from '../../shared/config/logos';
+import { withBase } from '../../shared/config/url';
+import { intaxbd as x } from './intaxbd.data';
+---
+<section id="intaxbd" aria-labelledby="intaxbd-title" class="bg-navy">
+  <div data-seal class="relative overflow-clip bg-white text-body">
+    <Rosette id="seal" lobes={12} depth={0.18} line={0.45} class="absolute -top-96 -right-80 size-[38rem] text-royal opacity-25 lg:-top-[30rem] lg:-right-[33rem] lg:size-[58rem]" />
+    <div class="shell relative py-[clamp(5rem,10vw,8rem)]">
+      <div class="grid gap-10 lg:grid-cols-[1.15fr_1fr] lg:gap-20">
+        <div>
+          <p class="text-2xl font-display font-medium text-navy">{x.role}</p>
+          <h2 id="intaxbd-title" class="mt-4"><img data-logo src={withBase(logos.intaxbd.src)} width={logos.intaxbd.width} height={logos.intaxbd.height} alt={x.name} loading="lazy" class="h-auto w-full max-w-[27rem]" /></h2>
+          <p class="mt-7 max-w-[34rem] text-lg leading-relaxed">{x.intro}</p>
+          <p class="mt-4 max-w-[34rem] font-display text-xl leading-snug font-medium text-navy">{x.link}</p>
+          <a href={x.url} data-magnetic class="btn mt-8 bg-royal text-white hover:bg-lime hover:text-navy" target="_blank" rel="noopener">Visit intaxbd.com</a>
+        </div>
+        <div class="lg:pt-3">
+          <h3 class="text-navy mb-3 text-lg">Services</h3>
+          <div data-services class="border-t border-stone">
+            {x.services.map((s, i) => (
+              <details name="services" open={i === 0} class="service border-b border-stone">
+                <summary class="flex cursor-pointer list-none items-center justify-between gap-4 py-3.5 text-lg font-semibold text-navy [&::-webkit-details-marker]:hidden">
+                  <span class="service-name">{s.title}</span>
+                  <svg viewBox="0 0 16 16" class="size-4 shrink-0" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M1 8h14" /><path class="service-plus" d="M8 1v14" /></svg>
+                </summary>
+                <ul class="grid gap-x-6 pb-4 sm:grid-cols-2">{s.items.map((t) => <li class="py-1 leading-snug">{t}</li>)}</ul>
+              </details>
+            ))}
+          </div>
+          <dl class="mt-8 grid grid-cols-2 gap-6">
+            {x.figures.map((f) => (
+              <div class="flex flex-col-reverse justify-end">
+                <dt class="mt-1 leading-snug">{f.label}</dt>
+                <dd class="font-display text-4xl font-medium text-royal tabular-nums" data-count={f.value} data-suffix={f.suffix}>{f.value}{f.suffix}</dd>
+              </div>
+            ))}
+          </dl>
+          <p class="mt-3 text-[0.9rem]">{x.source}</p>
+        </div>
+      </div>
+      <div class="mt-16 lg:mt-24">
+        <h3 class="text-navy text-lg">How a return moves, from first message to filed</h3>
+        <ol data-steps class="relative mt-6 grid gap-y-5 pl-8 lg:grid-cols-6 lg:gap-x-5 lg:pt-8 lg:pl-0">
+          <span data-steps-line class="absolute top-1 bottom-1 left-[5px] w-0.5 origin-top bg-royal lg:top-[5px] lg:right-0 lg:bottom-auto lg:left-0 lg:h-0.5 lg:w-auto lg:origin-left" aria-hidden="true"></span>
+          {x.steps.map((s) => (
+            <li class="relative leading-snug font-medium"><span data-step-dot class="absolute top-1 -left-8 size-3 rounded-full bg-royal lg:-top-8 lg:left-0" aria-hidden="true"></span>{s}</li>
+          ))}
+        </ol>
+      </div>
+    </div>
+  </div>
+</section>
+<style>
+  .service-plus, .service-name { transition: transform 300ms cubic-bezier(0.2, 0.8, 0.2, 1); transform-origin: center; }
+  .service[open] .service-plus { transform: scaleY(0); }
+  @media (hover: hover) and (prefers-reduced-motion: no-preference) {
+    .service summary:hover .service-name { transform: translateX(0.5rem); }
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .service { interpolate-size: allow-keywords; }
+    .service::details-content { block-size: 0; overflow: clip; transition: block-size 380ms cubic-bezier(0.2, 0.8, 0.2, 1), content-visibility 380ms allow-discrete; }
+    .service[open]::details-content { block-size: auto; }
+  }
+</style>

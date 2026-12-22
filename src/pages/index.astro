@@ -5,6 +5,7 @@ import { Hero } from '../features/hero';
 import { About } from '../features/about';
 import { Expertise } from '../features/expertise';
 import { Experience } from '../features/experience';
+import { Intaxbd } from '../features/intaxbd';
 import { Highlights } from '../features/highlights';
 import { Credentials } from '../features/credentials';
 import { Contact } from '../features/contact';
@@ -13,11 +14,17 @@ import { Contact } from '../features/contact';
   <Header />
   <main id="main" tabindex="-1" class="outline-none">
     <Hero />
+    <div class="relative z-10 bg-navy">
     <About />
     <Expertise />
     <Experience />
+    <Intaxbd />
     <Highlights />
     <Credentials />
     <Contact />
+    </div>
   </main>
 </Base>
+<script>
+  import '../shared/motion/sections';
+</script>

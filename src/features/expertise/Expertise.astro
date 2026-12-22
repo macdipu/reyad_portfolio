@@ -1,16 +1,20 @@
 ---
-import Section from '../../shared/components/Section.astro';
 import { expertise } from './expertise.data';
 ---
-<Section id="expertise" title="Expertise">
-  <div>
-    {expertise.map((g) => (
-      <div data-row class="grid gap-3 border-t border-rule py-7 md:grid-cols-[1fr_2.4fr] md:gap-10">
-        <h3 class="text-lg font-semibold">{g.group}</h3>
-        <ul class="gap-x-10 sm:columns-2">
-          {g.skills.map((s) => <li class="break-inside-avoid pb-2 leading-snug">{s}</li>)}
-        </ul>
-      </div>
-    ))}
+<section id="expertise" aria-labelledby="expertise-title" class="on-paper overflow-x-clip border-t border-stone">
+  <div data-ledger class="flex flex-col justify-center py-16 lg:min-h-[min(calc(100svh-3.5rem),46rem)]">
+    <div class="shell"><h2 id="expertise-title">Expertise</h2></div>
+    <!-- Slides sideways with the scroll on large screens; swipes everywhere else. -->
+    <div data-track-view class="mt-9 overflow-x-auto [scrollbar-width:thin]" tabindex="0" role="group" aria-label="Areas of expertise, scrolls sideways">
+      <ul data-track class="flex w-max gap-4 px-[max(1.25rem,calc((100vw-70rem)/2))] pb-4">
+        {expertise.map((g) => (
+          <li class="flex w-[min(82vw,23.5rem)] snap-start flex-col justify-between gap-8 border-t-2 border-navy bg-white p-6 lg:p-7">
+            <h3 class="font-display text-2xl leading-tight font-medium">{g.group}</h3>
+            <ul class="text-[0.97rem] leading-snug">{g.skills.map((s) => <li data-skill class="border-t border-stone py-2 text-navy">{s}</li>)}</ul>
+          </li>
+        ))}
+      </ul>
+    </div>
+    <div class="shell mt-6"><div class="h-px bg-stone"><span data-track-bar class="block h-px origin-left scale-x-0 bg-navy" aria-hidden="true"></span></div></div>
   </div>
-</Section>
+</section>

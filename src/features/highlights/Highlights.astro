@@ -1,29 +1,47 @@
 ---
-import Section from '../../shared/components/Section.astro';
 import { highlights } from './highlights.data';
 
-const major = highlights.slice(0, 2);
-const others = highlights.slice(2);
+const looks = ['bg-navy text-mist', 'bg-white text-body', 'bg-lime text-navy', 'bg-charcoal text-[#c9ccd3]'];
+const heading = ['text-white', 'text-navy', 'text-navy', 'text-white'];
+// Five by five risk map: likelihood against impact.
+const risk = Array.from({ length: 25 }, (_, n) => (5 - Math.floor(n / 5)) * ((n % 5) + 1));
+const heat = (s: number) => (s >= 15 ? 'fill-lime' : s >= 6 ? 'fill-mist' : 'fill-navy-raised');
 ---
-<Section id="highlights" title="Highlights" tone="navy">
-  <div data-deck class="deck grid gap-6 md:grid-cols-2">
-    {major.map((h) => (
-      <article data-tilt>
-        <div class="h-full bg-white p-7 md:p-10">
-          <h3 class="font-display text-2xl font-semibold md:text-3xl">{h.title}</h3>
-          <p class="mt-4 text-lg leading-normal text-ink">{h.text}</p>
-        </div>
-      </article>
-    ))}
+<section id="highlights" aria-labelledby="highlights-title" class="band on-paper">
+  <div class="shell">
+    <h2 id="highlights-title">Highlights</h2>
+    <ul data-cards class="cards mt-9">
+      {highlights.map((h, i) => (
+        <li data-card class="card" style={`--i:${i}`}>
+          <article class:list={['grid items-center gap-6 p-6 sm:grid-cols-[1fr_1.1fr] sm:gap-12 md:min-h-[19rem] md:p-10', looks[i]]}>
+            <div class="sm:order-2">
+              {h.count && <p class:list={['font-display text-[clamp(4.5rem,11vw,8.5rem)] leading-none font-medium tracking-[-0.04em] tabular-nums sm:text-right', heading[i]]} data-count={h.count} data-suffix="+">{h.count}+</p>}
+              {h.picture === 'risk' && (
+                <svg data-draw="risk" viewBox="0 0 200 110" class="w-full sm:ml-auto sm:max-w-[22rem]" aria-hidden="true">{risk.map((s, n) => <rect x={(n % 5) * 40 + 1} y={Math.floor(n / 5) * 22 + 1} width="38" height="20" class={heat(s)} />)}</svg>
+              )}
+              {h.picture === 'chain' && (
+                <svg data-draw="chain" viewBox="-10 0 220 64" class="w-full text-navy sm:ml-auto sm:max-w-[25rem]" fill="none" stroke="currentColor" aria-hidden="true">
+                  <path data-stroke pathLength="1" d="M18 22H182" stroke-width="1.2" />
+                  {['Procurement', 'Printing', 'Inventory', 'Sales'].map((t, n) => (
+                    <g><circle cx={18 + n * 54.6} cy="22" r="11" class={n === 3 ? 'fill-navy' : 'fill-lime'} stroke="none" /><text x={18 + n * 54.6} y="48" text-anchor="middle" font-size="7.4" class="fill-navy" stroke="none">{t}</text></g>
+                  ))}
+                </svg>
+              )}
+            </div>
+            <div>
+              <h3 class:list={['font-display text-[1.75rem] leading-tight font-medium', heading[i]]}>{h.title}</h3>
+              <p class="mt-3 max-w-[28rem] text-[1.05rem]">{h.text}</p>
+            </div>
+          </article>
+        </li>
+      ))}
+    </ul>
   </div>
-  <div data-deck class="deck mt-6 grid gap-6 md:grid-cols-3">
-    {others.map((h) => (
-      <article data-tilt>
-        <div class="h-full bg-[#213a66] p-7">
-          <h3 class="text-lg font-semibold text-white">{h.title}</h3>
-          <p class="mt-2">{h.text}</p>
-        </div>
-      </article>
-    ))}
-  </div>
-</Section>
+</section>
+<style is:global>
+  /* Cards pile up like a file: each one stops a little lower than the last. */
+  .cards { display: grid; gap: 1.25rem; perspective: 1400px; }
+  .on-paper .cards h3.text-white { color: #fff; }
+  @media (min-width: 768px) and (min-height: 561px) { .card { position: sticky; top: calc(5rem + var(--i) * 0.75rem); } }
+  .card article { box-shadow: 0 -1px 0 rgb(14 27 51 / 0.12), 0 14px 30px -18px rgb(14 27 51 / 0.45); transform-origin: 50% 0; }
+</style>

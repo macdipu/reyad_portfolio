@@ -5,7 +5,7 @@ Single-page static site built with Astro and Tailwind CSS.
 ```
 npm install
 npm run dev       # local preview
-npm run assets    # rebuild the public CV PDF and share image (needs Chrome or Edge)
+npm run assets    # rebuild the share image (needs Chrome or Edge)
 npm run build     # type check and build to dist/
 ```
 
@@ -13,20 +13,29 @@ npm run build     # type check and build to dist/
 
 Each section's text is in `src/features/<section>/<section>.data.ts`. Page title,
 description and menu are in `src/shared/config/site.ts`. After a change run
-`npm run assets`, so the CV matches the site, then `npm run build`.
+`npm run build`.
 
-## Animation and 3D
+The downloadable CV is `public/Md-Reyad-Chowdhury-CV.pdf`. It is a copy of the full CV
+with the phone number, postcode and referee details removed. When the CV changes, replace
+this file with a new cleaned copy and update the matching data files.
 
-- `src/shared/motion/scene.ts`: Three.js entries that form the tick and the ledger
-- `src/shared/motion/reveals.ts`: GSAP scroll animations
-- `src/shared/motion/index.ts`: starts both after the page has loaded
+## Design, 3D and animation
 
-Visitors who ask their device for reduced motion get a still tick and no movement.
+- Colours, fonts and shared sizes: `src/shared/styles/global.css`
+- `src/shared/components/Rosette.astro`: the engraved seal pattern used across the site
+- `src/shared/motion/sections.ts`: one block of motion per section
+- `src/features/experience/career.ts`: staircase with one step per month, built from the
+  `start` and `end` dates in `experience.data.ts`; the current role grows by itself
+- `src/features/credentials/papers.ts`: spiral with one tread per CA paper
+
+Visitors who ask for reduced motion get the same content, standing still.
+
+INTAXBD facts are in `src/features/intaxbd/intaxbd.data.ts` and come from intaxbd.com.
 
 ## Changing the photo
 
-Replace `public/reyad-chowdhury.webp` with a 4:5 portrait, or change `photo` in
-`src/features/hero/hero.data.ts`.
+Replace `reyad-chowdhury.webp` (1024 pixels wide) and `reyad-chowdhury-small.webp`
+(640 pixels wide) in `public/`, and check the size in `src/features/hero/hero.data.ts`.
 
 ## Publishing
 
@@ -39,5 +48,5 @@ On another host set `SITE_URL` to the final address, run `npm run build` and ser
 
 ## Privacy
 
-The original CV in the project root holds a phone number and referee details. It is
-in `.gitignore`. Never move it to `public/`.
+The original CV in `docs/` holds a phone number and referee details. That folder is in
+`.gitignore`. Never move the original to `public/`.

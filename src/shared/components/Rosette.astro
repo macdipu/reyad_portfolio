@@ -1,0 +1,29 @@
+---
+// Guilloche: the engraved line pattern of banknotes, certificates and seals.
+// One closed curve is drawn once and repeated by rotation, so the markup stays small.
+interface Props { id: string; class?: string; lobes?: number; depth?: number; copies?: number; inner?: boolean; line?: number }
+const { id, class: cls, lobes = 8, depth = 0.24, copies = 18, inner = true, line = 0.7 } = Astro.props;
+
+const curve = (radius: number, n: number, d: number) => {
+  const points = Array.from({ length: n * 20 }, (_, i) => {
+    const a = (i / (n * 20)) * Math.PI * 2;
+    const r = radius * (1 - d + d * Math.cos(n * a));
+    return `${(r * Math.cos(a)).toFixed(1)} ${(r * Math.sin(a)).toFixed(1)}`;
+  });
+  return `M${points.join('L')}Z`;
+};
+const layers = [
+  { key: 'a', d: curve(196, lobes, depth), n: lobes },
+  ...(inner ? [{ key: 'b', d: curve(104, lobes - 3, 0.36), n: lobes - 3 }] : []),
+];
+---
+<svg viewBox="-200 -200 400 400" class={cls} fill="none" stroke="currentColor" stroke-width={line} aria-hidden="true" data-rosette>
+  <defs>{layers.map((l) => <path id={`${id}-${l.key}`} d={l.d} pathLength="1" />)}</defs>
+  {layers.map((l) => (
+    <g data-ring={l.key}>
+      {Array.from({ length: copies }, (_, i) => (
+        <use href={`#${id}-${l.key}`} transform={`rotate(${((360 / l.n / copies) * i).toFixed(2)})`} style={`--k:${i}`} />
+      ))}
+    </g>
+  ))}
+</svg>

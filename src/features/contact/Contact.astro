@@ -1,22 +1,50 @@
 ---
-import Section from '../../shared/components/Section.astro';
 import { site } from '../../shared/config/site';
 import { withBase } from '../../shared/config/url';
+import { intaxbd } from '../intaxbd/intaxbd.data';
 import { contact } from './contact.data';
 
-const link = 'text-lg break-words text-white underline decoration-tick-light underline-offset-4 hover:text-tick-light';
+const outside = { target: '_blank', rel: 'noopener' };
+const rows = [
+  { label: 'Email', value: contact.email, href: `mailto:${contact.email}` },
+  { label: 'LinkedIn', value: 'md-reyad-chowdhury', href: contact.linkedin.url, ...outside, rel: 'me noopener' },
+  { label: 'INTAXBD', value: 'intaxbd.com', href: intaxbd.url, ...outside },
+  { label: 'CV', value: 'Download as PDF', href: withBase(site.cvPath), download: true },
+];
 ---
-<Section id="contact" title={contact.heading} tone="navy">
-  <div class="grid gap-10 lg:grid-cols-2 lg:items-center lg:gap-16">
-    <div>
-      <p class="max-w-[30rem] text-xl leading-normal text-white">{contact.text}</p>
-      <a href={withBase(site.cvPath)} download class="mt-8 inline-block rounded bg-white px-6 py-3 font-medium text-navy hover:bg-tick-light">Download CV</a>
-      <dl class="mt-10 space-y-5">
-      <div><dt>Email</dt><dd><a class={link} href={`mailto:${contact.email}`}>{contact.email}</a></dd></div>
-      <div><dt>LinkedIn</dt><dd><a class={link} href={contact.linkedin.url} rel="me noopener">{contact.linkedin.label}</a></dd></div>
-      <div><dt>Location</dt><dd class="text-lg text-white">{contact.location}</dd></div>
-      </dl>
+<section id="contact" aria-labelledby="contact-title" class="overflow-clip bg-navy">
+  <div data-close class="flex flex-col justify-between bg-lime text-navy lg:min-h-[calc(100svh-3.5rem)]">
+    <div class="shell grid gap-6 pt-20 pb-12 lg:grid-cols-[1.6fr_1fr] lg:items-end lg:gap-16 lg:pt-24">
+      <h2 id="contact-title" data-closing class="text-[clamp(3.25rem,9.5vw,8rem)] leading-[0.95] tracking-[-0.035em]">{contact.heading}</h2>
+      <div class="text-lg leading-relaxed lg:pb-3">
+        <p>{contact.text}</p>
+        <p class="mt-2 font-semibold">{contact.location}</p>
+      </div>
     </div>
-    <canvas id="contact-canvas" class="h-72 w-full opacity-0 transition-opacity duration-700 lg:h-[30rem]" aria-hidden="true"></canvas>
+    <ul>
+      {rows.map(({ label, value, ...link }) => (
+        <li data-contact-row class="relative">
+          <span data-contact-rule class="absolute inset-x-0 top-0 h-px origin-left bg-navy/40" aria-hidden="true"></span>
+          <a {...link} class="contact-link relative block">
+            <span class="shell grid items-baseline gap-x-8 py-4 sm:grid-cols-[9rem_1fr] lg:py-5">
+              <span class="font-semibold">{label}</span>
+              <span class="contact-value font-display text-[clamp(1.45rem,3.2vw,2.4rem)] leading-tight font-medium">{value}</span>
+            </span>
+          </a>
+        </li>
+      ))}
+    </ul>
   </div>
-</Section>
+</section>
+<style>
+  .contact-link { isolation: isolate; transition: color 250ms; }
+  .contact-link::before { content: ''; position: absolute; inset: 0; z-index: -1; background: var(--color-royal); transform: scaleX(0); transform-origin: 0 50%; transition: transform 500ms cubic-bezier(0.2, 0.8, 0.2, 1); }
+  .contact-value { transition: transform 500ms cubic-bezier(0.2, 0.8, 0.2, 1); }
+  @media (hover: hover) {
+    .contact-link:hover { color: #fff; }
+    .contact-link:hover::before { transform: scaleX(1); }
+  }
+  @media (hover: hover) and (prefers-reduced-motion: no-preference) {
+    .contact-link:hover .contact-value { transform: translateX(1.25rem); }
+  }
+</style>

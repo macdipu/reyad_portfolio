@@ -1,48 +1,92 @@
 ---
-import Tick from '../../shared/components/Tick.astro';
+import Logo from '../../shared/components/Logo.astro';
 import { site } from '../../shared/config/site';
 import { withBase } from '../../shared/config/url';
 import { hero } from './hero.data';
+
+const words = hero.name.split(' ');
+let n = 0;
 ---
-<section id="hero" aria-labelledby="hero-title" class="on-dark relative bg-navy text-mist">
-  <div class="absolute inset-0" aria-hidden="true">
-    <canvas id="hero-canvas" class="sticky top-16 block h-[calc(100svh-4rem)] w-full opacity-0 transition-opacity duration-700 motion-reduce:static"></canvas>
-  </div>
-
-  <div class="shell relative flex min-h-[calc(100svh-4rem)] items-end pt-[30svh] pb-20 lg:items-center lg:py-20">
-    <div class="lg:max-w-[36rem]">
-      <div data-tilt class="mb-6 w-24 lg:mb-8 lg:w-36">
-        <img src={withBase(hero.photo.src)} width={hero.photo.width} height={hero.photo.height} alt={hero.name} fetchpriority="high" class="block h-auto w-full" />
+<section id="hero" aria-labelledby="hero-title" class="hero overflow-clip bg-royal text-[#d5e1f7]">
+  <div class="flex flex-col lg:min-h-[calc(100svh-3.5rem)]">
+    <div class="relative grid flex-1 lg:grid-cols-[1fr_44vw]">
+      <div data-badge-lift class="relative z-10 flex flex-col items-center pb-2 lg:order-2 lg:pb-10">
+        <div data-badge class="badge flex w-[min(68vw,17.5rem)] flex-col items-center lg:w-[min(25rem,47svh)]">
+          <svg viewBox="0 0 100 100" preserveAspectRatio="none" class="-mt-56 h-[17.5rem] w-24 lg:h-[calc(14rem+13svh)]" aria-hidden="true">
+            <path d="M8 0H30L58 100H42Z" class="fill-[#6fa325]" /><path d="M92 0H70L42 100H58Z" class="fill-lime" />
+          </svg>
+          <span class="relative z-10 -mt-1 h-9 w-5 rounded-[5px] border-[3px] border-mist bg-navy" aria-hidden="true"></span>
+          <div data-badge-card class="-mt-3 w-full cursor-grab touch-pan-y rounded-2xl bg-white p-3 shadow-[0_28px_50px_-18px_rgb(4_16_42/0.75)] select-none active:cursor-grabbing lg:p-4">
+            <span class="mx-auto mb-3 block h-2.5 w-14 rounded-full bg-royal lg:mb-4" aria-hidden="true"></span>
+            <img
+              src={withBase(hero.photo.src)}
+              srcset={`${withBase(hero.photo.small)} 640w, ${withBase(hero.photo.src)} 1024w`}
+              sizes="(min-width: 1024px) 23rem, 62vw"
+              width={hero.photo.width} height={hero.photo.height} alt={`Portrait of ${hero.name}`} fetchpriority="high" draggable="false"
+              class="aspect-square w-full rounded-lg object-cover object-top"
+            />
+            <div class="px-1 pt-3 pb-1 text-navy lg:pt-4" aria-hidden="true">
+              <p class="font-display text-xl leading-tight font-semibold lg:text-2xl">{hero.name}</p>
+              <p class="mt-1 text-[0.95rem] leading-snug text-body">{hero.card}</p>
+            </div>
+          </div>
+        </div>
       </div>
-      <h1 id="hero-title" class="font-display text-[2.6rem] leading-[1.08] font-semibold tracking-tight text-white sm:text-6xl xl:text-7xl">
-        {hero.name.split(' ').map((w, i) => <><span class="name-word" style={`--i:${i}`}>{w}</span>{' '}</>)}
-      </h1>
-      <p class="mt-6 text-xl leading-snug font-medium text-white sm:text-2xl">{hero.headline}</p>
-      <p class="mt-4 max-w-[32rem]">{hero.subline}</p>
-      <div class="mt-8 flex flex-wrap gap-3">
-        <a href={withBase(site.cvPath)} download class="rounded bg-white px-6 py-3 font-medium text-navy hover:bg-tick-light">Download CV</a>
-        <a href="#contact" class="rounded border border-white bg-navy px-6 py-3 font-medium text-white hover:bg-white hover:text-navy">Contact me</a>
+      <div data-hero-text class="flex flex-col justify-center px-5 pt-6 pb-10 lg:order-1 lg:py-12 lg:pr-12 lg:pl-[max(1.25rem,calc((100vw-70rem)/2))]">
+        <h1 id="hero-title" aria-label={hero.name} class="text-[clamp(2.9rem,6.2vw,5.4rem)] leading-[0.98] text-white">
+          {words.map((w) => (
+            <><span class="name-word" aria-hidden="true">{[...w].map((c) => <span class="name-char" style={`--i:${n++}`}>{c}</span>)}</span>{' '}</>
+          ))}
+        </h1>
+        <p class="hero-line mt-6 text-xl leading-snug font-medium text-lime">{hero.headline}</p>
+        <p class="mt-4 max-w-[31rem] text-lg leading-relaxed">{hero.intro}</p>
+        <div class="mt-8 flex flex-wrap gap-3">
+          <a href={withBase(site.cvPath)} download data-magnetic class="btn btn-lime">Download CV</a>
+          <a href="#contact" data-magnetic class="btn btn-line">Contact me</a>
+        </div>
       </div>
     </div>
-    <button id="pause-motion" type="button" hidden class="absolute right-0 bottom-4 cursor-pointer rounded bg-navy px-3 py-2 text-[0.95rem] text-white underline underline-offset-4 hover:text-tick-light">Pause animation</button>
-  </div>
-
-  <div class="shell relative grid items-center pt-[40svh] pb-24 motion-reduce:pt-8 lg:min-h-[calc(100svh-4rem)] motion-reduce:lg:min-h-0 lg:grid-cols-2 lg:gap-16 lg:py-24">
-    <div data-rise class="bg-white px-5 pt-6 pb-5 text-ink sm:px-8 sm:pt-8 lg:col-start-2">
-      <h2 class="font-display text-2xl font-semibold">At a glance</h2>
-      <ul class="mt-3">
-        {hero.statements.map((s) => (
-          <li class="grid grid-cols-[1.75rem_1fr_auto] items-start gap-x-3 border-b border-rule py-3.5">
-            <Tick class="mt-0.5 size-6 text-tick" />
-            <span class="leading-snug text-navy">{s.text}</span>
-            <a href={`#${s.section}`} aria-label={`${s.label}: ${s.text}`} class="text-[0.95rem] leading-snug text-tick underline underline-offset-4 hover:text-navy">{s.label}</a>
-          </li>
-        ))}
-      </ul>
-      <p class="mt-4 text-[0.95rem]">Each point links to the section that supports it.</p>
-    </div>
+    <ul class="roles grid bg-lime text-navy sm:grid-cols-2 lg:grid-cols-4 lg:px-[max(0rem,calc((100vw-70rem)/2-1.25rem))]">
+      {hero.roles.map((r, i) => (
+        <li class="role border-navy/25 max-sm:border-b sm:border-l sm:first:border-l-0" style={`--i:${i}`}>
+          <a href={r.href} class="role-link relative flex h-full items-center gap-3.5 px-5 py-4">
+            <Logo id={r.logo} />
+            <span>
+            <span class="block font-semibold">{r.place}</span>
+            <span class="mt-0.5 block leading-snug">{r.title}</span>
+            </span>
+          </a>
+        </li>
+      ))}
+    </ul>
   </div>
 </section>
-<script>
-  import '../../shared/motion';
-</script>
+<style is:global>
+  /* The next section slides over the hero, but only where the whole hero fits on screen. */
+  @media (min-width: 1024px) and (min-height: 700px) { .hero { position: sticky; top: 3.5rem; } }
+  .name-word { display: inline-block; overflow: clip; overflow-clip-margin: 0.12em; white-space: nowrap; padding-bottom: 0.08em; margin-bottom: -0.08em; }
+  .name-char { display: inline-block; }
+  .badge { transform-origin: 50% 0; will-change: transform; }
+  .role-link { isolation: isolate; transition: color 250ms; }
+  .role-link::before { content: ''; position: absolute; inset: 0; z-index: -1; background: var(--color-navy); transform: scaleY(0); transform-origin: 50% 100%; transition: transform 350ms cubic-bezier(0.2, 0.8, 0.2, 1); }
+  @media (hover: hover) {
+    .role-link:hover { color: #fff; }
+    .role-link:hover::before { transform: scaleY(1); }
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .name-char { animation: char 850ms cubic-bezier(0.16, 1, 0.3, 1) backwards; animation-delay: calc(var(--i) * 26ms); }
+    .hero-line { animation: wipe 800ms cubic-bezier(0.6, 0, 0.2, 1) 550ms backwards; }
+    .badge { animation: hang 2600ms backwards; }
+    .role { animation: wipe 700ms cubic-bezier(0.6, 0, 0.2, 1) backwards; animation-delay: calc(800ms + var(--i) * 120ms); }
+    @keyframes char { from { transform: translateY(105%) rotate(8deg); } }
+    @keyframes wipe { from { clip-path: inset(0 100% 0 0); } to { clip-path: inset(0); } }
+    @keyframes hang {
+      0% { transform: translateY(-115%) rotate(-9deg); animation-timing-function: cubic-bezier(0.3, 0, 0.6, 1); }
+      26% { transform: translateY(18px) rotate(8deg); animation-timing-function: ease-in-out; }
+      44% { transform: rotate(-6deg); animation-timing-function: ease-in-out; }
+      62% { transform: rotate(3.6deg); animation-timing-function: ease-in-out; }
+      80% { transform: rotate(-1.6deg); animation-timing-function: ease-in-out; }
+      100% { transform: none; }
+    }
+  }
+</style>

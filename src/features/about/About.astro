@@ -1,12 +1,26 @@
 ---
-import Section from '../../shared/components/Section.astro';
+import Rosette from '../../shared/components/Rosette.astro';
 import { about } from './about.data';
 ---
-<Section id="about" title="About" tone="wash">
-  <div class="grid gap-8 lg:grid-cols-[1.1fr_1fr] lg:gap-16">
-    <p data-fill class="font-display text-2xl leading-snug text-navy md:text-[1.75rem]">{about.lead}</p>
-    <div data-rise class="max-w-[38rem] space-y-5">
-      {about.paragraphs.map((p) => <p>{p}</p>)}
+<section id="about" aria-labelledby="about-title" class="band on-paper overflow-x-clip">
+  <div class="shell grid gap-12 lg:grid-cols-[1fr_1.5fr] lg:gap-20">
+    <div>
+      <h2 id="about-title">Profile</h2>
+      <!-- The figure is a window onto the engraved pattern behind it. -->
+      <div data-window class="relative mt-8 aspect-[1.5] max-w-[22rem]">
+        <div class="figure-window absolute inset-0 overflow-clip bg-navy text-lime" aria-hidden="true"><Rosette id="profile" lobes={9} copies={22} class="absolute -top-[80%] -left-[23%] w-[240%] max-w-none" /></div>
+        <svg viewBox="0 0 300 200" class="absolute inset-0 size-full" aria-hidden="true">
+          <defs><mask id="figure-mask"><rect width="300" height="200" fill="#fff" /><text x="0" y="172" font-size="216" class="font-display" style="font-weight:600;letter-spacing:-0.05em" fill="#000">{about.years.figure}</text></mask></defs>
+          <rect x="-2" y="-2" width="304" height="204" fill="var(--color-paper)" mask="url(#figure-mask)" />
+        </svg>
+      </div>
+      <p class="mt-1 font-medium text-navy"><span class="sr-only">{about.years.figure} </span>{about.years.label}</p>
+    </div>
+    <div>
+      <p data-fill class="font-display text-[length:var(--text-lead)] leading-snug font-medium text-navy">{about.lead}</p>
+      <div class="mt-8 grid gap-6 sm:grid-cols-2 sm:gap-10">
+        {about.paragraphs.map((p) => <p data-lines>{p}</p>)}
+      </div>
     </div>
   </div>
-</Section>
+</section>

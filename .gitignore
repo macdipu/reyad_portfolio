@@ -6,6 +6,7 @@ dist/
 
 # Private CV: contains phone number and referee details. Never publish.
 /*.pdf
+/docs/
 
 # Internal requirements document. Keep out of the repository.
 /BRD*.md

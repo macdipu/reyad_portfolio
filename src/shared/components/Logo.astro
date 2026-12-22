@@ -1,0 +1,11 @@
+---
+// Always shown beside the written name, so the image itself is decorative.
+import { logos, type LogoId } from '../config/logos';
+import { withBase } from '../config/url';
+interface Props { id: LogoId; class?: string }
+const { id, class: cls } = Astro.props;
+const l = logos[id];
+---
+<span class:list={['inline-flex h-13 shrink-0 items-center rounded-md bg-white p-1.5', cls]} data-logo-tile>
+  <img src={withBase(l.src)} width={l.width} height={l.height} alt="" loading="lazy" class:list={['w-auto', l.width / l.height > 2 ? 'h-6' : 'h-full']} />
+</span>

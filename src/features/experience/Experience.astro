@@ -1,28 +1,29 @@
 ---
-import Section from '../../shared/components/Section.astro';
+import Logo from '../../shared/components/Logo.astro';
 import { experience } from './experience.data';
+
+const keys = ['bg-lime', 'bg-[#dfe8f8]', 'bg-[#86a8e6]', 'bg-[#3f6fc9]'];
 ---
-<Section id="experience" title="Experience" tone="wash">
-  <div class="relative">
-    <div class="absolute inset-y-2 left-0 grid w-full md:grid-cols-[1fr_2.4fr] md:gap-10" aria-hidden="true">
-      <span data-line class="w-0.5 bg-tick md:col-start-2"></span>
+<section id="experience" aria-labelledby="experience-title" class="on-navy relative">
+  <div class="absolute inset-0" aria-hidden="true">
+    <canvas id="career-canvas" class="sticky top-14 block h-[calc(100svh-3.5rem)] w-full opacity-0 transition-opacity duration-700"></canvas>
+  </div>
+  <div class="shell relative">
+    <div class="max-w-[24rem] pt-20 max-lg:max-w-none max-lg:bg-navy max-lg:pb-5 lg:pt-28">
+      <h2 id="experience-title">Experience</h2>
+      <p class="mt-3">Each step is one month, from {experience.at(-1)!.period.split(' to ')[0]} to today. The gap is the time between two jobs. Alongside my post at ICAB I am <a href="#intaxbd" class="ink text-white">Managing Partner at INTAXBD</a>.</p>
     </div>
-    <ol class="relative">
+    <ol>
       {experience.map((job, i) => (
-        <li data-job class="grid pb-12 last:pb-0 md:grid-cols-[1fr_2.4fr] md:gap-10">
-          <p data-when class="pb-1 pl-7 font-medium text-tick md:pt-0.5 md:pl-0">{job.period}</p>
-          <div class="relative pl-7">
-            <span data-dot class:list={['absolute top-1.5 -left-[7px] size-4 rounded-full border-[3px] border-tick', i === 0 ? 'bg-tick' : 'bg-wash']} aria-hidden="true"></span>
-            <div data-role>
-              <h3 class="text-xl leading-snug font-semibold">{job.role}</h3>
-              <p class="mt-1 text-navy">{job.orgFull}</p>
-              <ul class="mt-4 max-w-[40rem] list-disc space-y-2 pl-5 marker:text-tick">
-                {job.points.map((p) => <li>{p}</li>)}
-              </ul>
-            </div>
-          </div>
+        <li data-role data-start={job.start} data-end={job.end} class="flex min-h-[92svh] items-end pt-[42svh] pb-8 lg:items-center lg:py-14">
+          <article data-job class="w-full bg-paper p-6 text-body lg:max-w-[27.5rem] lg:p-8">
+            <p class="flex items-center gap-2.5 text-[0.95rem] font-semibold text-navy"><span class:list={['size-3 border border-navy/40', keys[i]]} aria-hidden="true"></span>{job.period}</p>
+            <h3 class="mt-3 font-display text-[1.6rem] leading-[1.15] font-medium !text-navy">{job.role}</h3>
+            <p class="mt-3 flex items-center gap-3.5 leading-snug font-medium text-navy"><Logo id={job.logo} />{job.orgFull}</p>
+            <ul class="mt-4 text-[0.97rem] leading-normal">{job.points.map((p) => <li data-point class="border-t border-stone py-2.5">{p}</li>)}</ul>
+          </article>
         </li>
       ))}
     </ol>
   </div>
-</Section>
+</section>

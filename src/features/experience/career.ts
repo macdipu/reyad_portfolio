@@ -1,0 +1,143 @@
+import {
+  CanvasTexture, Color, Fog, InstancedMesh, MathUtils, Mesh, MeshStandardMaterial,
+  Object3D, SphereGeometry, Sprite, SpriteMaterial, SRGBColorSpace, Vector3,
+} from 'three';
+import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
+import { createView } from '../../shared/motion/view';
+
+const COLORS = ['#93c83d', '#dfe8f8', '#86a8e6', '#3f6fc9'];
+const ANGLES = [0.75, -0.55, 0.6, -0.5];
+const month = (text: string) => {
+  const [y, m] = text.split('-').map(Number);
+  return y! * 12 + m! - 1;
+};
+
+/** The career as a staircase: one step per month, a hole where there was no job. */
+export function createCareer(canvas: HTMLCanvasElement, still: boolean) {
+  const now = new Date();
+  const items = [...document.querySelectorAll<HTMLElement>('[data-role]')];
+  const spans = items.map((el) => ({
+    from: month(el.dataset.start!),
+    to: el.dataset.end ? month(el.dataset.end) : now.getFullYear() * 12 + now.getMonth(),
+  }));
+  const first = Math.min(...spans.map((s) => s.from));
+  const last = Math.max(...spans.map((s) => s.to));
+  const roles = spans.map((s) => ({ from: s.from - first, to: Math.max(s.to, s.from) - first }));
+
+  const at = (i: number, out = new Vector3()) => out.set(Math.sin(i * 0.085) * 2.9, i * 0.15, i * -0.5);
+  const heading = (i: number) => Math.atan2(Math.cos(i * 0.085) * 0.2465, -0.5);
+
+  const steps = roles.flatMap((r, role) => Array.from({ length: r.to - r.from + 1 }, (_, n) => ({ role, i: r.from + n, lift: 0 })));
+  const mesh = new InstancedMesh(
+    new RoundedBoxGeometry(2.5, 0.46, 0.5, 3, 0.07),
+    new MeshStandardMaterial({ roughness: 0.4, metalness: 0.06 }),
+    steps.length,
+  );
+  mesh.castShadow = mesh.receiveShadow = true;
+  mesh.frustumCulled = false;
+  const ball = new Mesh(new SphereGeometry(0.3, 40, 24), new MeshStandardMaterial({ color: '#ffffff', roughness: 0.16, metalness: 0.1 }));
+  ball.castShadow = true;
+
+  // The month in view: the middle of each role as its card passes the middle of the screen.
+  const stops = roles.map((r) => (r.from + r.to) / 2);
+  const progress = () => {
+    const middle = innerHeight / 2;
+    const centers = items.map((el) => {
+      const b = el.getBoundingClientRect();
+      return b.top + b.height / 2;
+    });
+    if (middle <= centers[0]!) return 0;
+    for (let n = 0; n < centers.length - 1; n++) {
+      if (middle < centers[n + 1]!) return n + (middle - centers[n]!) / (centers[n + 1]! - centers[n]!);
+    }
+    return centers.length - 1;
+  };
+  const mix = (list: number[], f: number) => {
+    const n = Math.min(Math.floor(f), list.length - 2);
+    return MathUtils.lerp(list[n]!, list[n + 1]!, MathUtils.smoothstep(f - n, 0, 1));
+  };
+
+  let f = still ? 1 : progress();
+  let previous = f;
+  const dummy = new Object3D();
+  const target = new Vector3();
+  const p = new Vector3();
+  const colors = COLORS.map((c) => new Color(c));
+  const dimmed = colors.map((c) => c.clone().lerp(new Color('#071f4a'), 0.62));
+  const tint = new Color();
+  let distance = 9;
+
+  const step = (dt: number) => {
+    const goal = still ? 1 : progress();
+    f += (goal - f) * (1 - Math.exp(-dt * 5));
+    const speed = Math.min(1, (Math.abs(f - previous) / Math.max(dt, 0.008)) * 1.6);
+    previous = f;
+    const m = mix(stops, f);
+    const active = Math.round(f);
+    let settling = false;
+
+    steps.forEach((s, n) => {
+      const want = s.role === active ? 1 : 0;
+      s.lift = dt ? s.lift + (want - s.lift) * (1 - Math.exp(-dt * 6)) : want;
+      if (Math.abs(want - s.lift) > 0.01) settling = true;
+      at(s.i, dummy.position);
+      dummy.position.y += s.lift * 0.12;
+      dummy.rotation.y = heading(s.i);
+      dummy.updateMatrix();
+      mesh.setMatrixAt(n, dummy.matrix);
+      mesh.setColorAt(n, tint.lerpColors(dimmed[s.role]!, colors[s.role]!, s.lift));
+    });
+    mesh.instanceMatrix.needsUpdate = true;
+    mesh.instanceColor!.needsUpdate = true;
+
+    at(m, ball.position);
+    ball.position.y += 0.23 + 0.12 + 0.3 + Math.abs(Math.sin(m * Math.PI)) * 0.6 * speed;
+
+    at(m, target);
+    const angle = mix(ANGLES, f);
+    view.camera.position.set(target.x + Math.sin(angle) * distance, target.y + distance * 0.5, target.z + Math.cos(angle) * distance);
+    view.camera.lookAt(p.copy(target).setY(target.y + 0.3));
+    view.sun.position.set(target.x + 5, target.y + 9, target.z + 4);
+    view.sun.target.position.copy(target);
+    return settling || Math.abs(goal - f) > 0.0008;
+  };
+
+  const view = createView(canvas, {
+    fov: 38,
+    step,
+    resize: (w, h) => {
+      const wide = innerWidth >= 1024;
+      distance = wide ? 9.5 : 13.5;
+      if (wide) view.camera.setViewOffset(w, h, -w * 0.2, 0, w, h);
+      else view.camera.setViewOffset(w, h, 0, h * 0.24, w, h);
+    },
+  });
+  view.scene.fog = new Fog('#071f4a', 13, 32);
+  Object.assign(view.sun.shadow.camera, { left: -8, right: 8, top: 8, bottom: -8, far: 30 });
+  view.scene.add(mesh, ball);
+
+  // A year beside each January. Phones have no room for them; the cards give the dates.
+  for (let y = Math.ceil(first / 12); innerWidth >= 768 && y * 12 <= last; y++) {
+    const label = document.createElement('canvas');
+    label.width = 256;
+    label.height = 96;
+    const c = label.getContext('2d')!;
+    c.font = "500 88px 'Newsreader Variable', serif";
+    c.fillStyle = '#ffffff';
+    c.textAlign = 'center';
+    c.textBaseline = 'middle';
+    c.fillText(String(y), 128, 52);
+    const map = new CanvasTexture(label);
+    map.colorSpace = SRGBColorSpace;
+    const sprite = new Sprite(new SpriteMaterial({ map, transparent: true, toneMapped: false }));
+    sprite.scale.set(1.35, 0.506, 1);
+    const i = y * 12 - first;
+    at(i, sprite.position);
+    sprite.position.x += Math.cos(heading(i)) * -1.95;
+    sprite.position.z -= Math.sin(heading(i)) * -1.95;
+    sprite.position.y += 0.35;
+    view.scene.add(sprite);
+  }
+  step(0);
+  if (!still) addEventListener('scroll', view.wake, { passive: true });
+}
