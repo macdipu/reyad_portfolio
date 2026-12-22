@@ -77,7 +77,7 @@ async function motion() {
 
   // Institution logos swing open from edge-on, so they are never seen mirrored.
   // The hero strip has its own entrance.
-  all('main section:not(#hero) [data-logo-tile]').filter(below).forEach((tile) => {
+  all('main section:not(#hero, #expertise) [data-logo-tile]').filter(below).forEach((tile) => {
     gsap.from(tile, { rotationY: -90, transformPerspective: 500, duration: 0.9, delay: 0.35, ease: 'back.out(1.4)', scrollTrigger: { trigger: tile, start: 'top 85%', once: true } });
   });
 
