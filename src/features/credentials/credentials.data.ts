@@ -6,7 +6,7 @@ export const credentials = {
     { award: 'MBA in Finance', institution: 'University of Dhaka', logo: 'du' as LogoId, year: '2017', result: 'CGPA 3.46/4.00' },
     { award: 'BBA in Finance', institution: 'University of Dhaka', logo: 'du' as LogoId, year: '2016', result: 'CGPA 3.13/4.00' },
     { award: 'HSC, Business Studies', institution: 'Notre Dame College, Dhaka', logo: 'ndc' as LogoId, year: '2012', result: 'GPA 5.00/5.00' },
-    { award: 'SSC, Business Studies', institution: 'A. K. High School', logo: undefined, year: '2010', result: 'GPA 5.00/5.00' },
+    { award: 'SSC, Business Studies', institution: 'A. K. High School', logo: 'ak' as LogoId, year: '2010', result: 'GPA 5.00/5.00' },
   ],
   certifications: [
     { name: 'Advanced Excel for Data Analysis, Reporting & AI-assisted Productivity', issuer: 'ICAB' },
