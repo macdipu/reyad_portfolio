@@ -1,0 +1,23 @@
+---
+import Base from '../shared/layouts/Base.astro';
+import Header from '../shared/components/Header.astro';
+import { Hero } from '../features/hero';
+import { About } from '../features/about';
+import { Expertise } from '../features/expertise';
+import { Experience } from '../features/experience';
+import { Highlights } from '../features/highlights';
+import { Credentials } from '../features/credentials';
+import { Contact } from '../features/contact';
+---
+<Base>
+  <Header />
+  <main id="main" tabindex="-1" class="outline-none">
+    <Hero />
+    <About />
+    <Expertise />
+    <Experience />
+    <Highlights />
+    <Credentials />
+    <Contact />
+  </main>
+</Base>

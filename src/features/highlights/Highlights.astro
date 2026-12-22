@@ -1,0 +1,29 @@
+---
+import Section from '../../shared/components/Section.astro';
+import { highlights } from './highlights.data';
+
+const major = highlights.slice(0, 2);
+const others = highlights.slice(2);
+---
+<Section id="highlights" title="Highlights" tone="navy">
+  <div data-deck class="deck grid gap-6 md:grid-cols-2">
+    {major.map((h) => (
+      <article data-tilt>
+        <div class="h-full bg-white p-7 md:p-10">
+          <h3 class="font-display text-2xl font-semibold md:text-3xl">{h.title}</h3>
+          <p class="mt-4 text-lg leading-normal text-ink">{h.text}</p>
+        </div>
+      </article>
+    ))}
+  </div>
+  <div data-deck class="deck mt-6 grid gap-6 md:grid-cols-3">
+    {others.map((h) => (
+      <article data-tilt>
+        <div class="h-full bg-[#213a66] p-7">
+          <h3 class="text-lg font-semibold text-white">{h.title}</h3>
+          <p class="mt-2">{h.text}</p>
+        </div>
+      </article>
+    ))}
+  </div>
+</Section>

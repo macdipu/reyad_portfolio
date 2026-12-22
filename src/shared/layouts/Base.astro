@@ -1,0 +1,55 @@
+---
+import '../styles/global.css';
+import besley from '@fontsource-variable/besley/files/besley-latin-wght-normal.woff2?url';
+import franklin from '@fontsource-variable/libre-franklin/files/libre-franklin-latin-wght-normal.woff2?url';
+import { site } from '../config/site';
+import { withBase } from '../config/url';
+import { hero } from '../../features/hero/hero.data';
+import { contact } from '../../features/contact/contact.data';
+
+const canonical = new URL(withBase('/'), Astro.site);
+const image = new URL(withBase('/og.png'), Astro.site);
+const person = {
+  '@context': 'https://schema.org',
+  '@type': 'Person',
+  name: site.name,
+  jobTitle: site.jobTitle,
+  description: site.description,
+  url: canonical.href,
+  image: new URL(withBase(hero.photo.src), Astro.site).href,
+  email: `mailto:${contact.email}`,
+  sameAs: [contact.linkedin.url],
+  worksFor: { '@type': 'Organization', name: site.employer },
+  alumniOf: { '@type': 'CollegeOrUniversity', name: 'University of Dhaka' },
+  address: { '@type': 'PostalAddress', addressLocality: 'Dhaka', addressCountry: 'BD' },
+};
+---
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{site.title}</title>
+    <meta name="description" content={site.description} />
+    <link rel="canonical" href={canonical} />
+    <link rel="icon" href={withBase('/favicon.svg')} type="image/svg+xml" />
+    <link rel="sitemap" href={withBase('/sitemap-index.xml')} />
+    <link rel="preload" href={besley} as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href={franklin} as="font" type="font/woff2" crossorigin />
+    <meta name="theme-color" content="#14284b" />
+    <meta property="og:type" content="profile" />
+    <meta property="og:title" content={site.title} />
+    <meta property="og:description" content={site.description} />
+    <meta property="og:url" content={canonical} />
+    <meta property="og:image" content={image} />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content={`${site.name}, Internal Control, Compliance and Finance Professional`} />
+    <meta name="twitter:card" content="summary_large_image" />
+    <script type="application/ld+json" is:inline set:html={JSON.stringify(person)} />
+  </head>
+  <body id="top">
+    <a href="#main" class="sr-only z-30 bg-navy px-4 py-3 text-white focus:not-sr-only focus:fixed focus:top-2 focus:left-2">Skip to content</a>
+    <slot />
+  </body>
+</html>

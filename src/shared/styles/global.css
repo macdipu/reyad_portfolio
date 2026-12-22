@@ -1,0 +1,68 @@
+@import 'tailwindcss';
+@import '@fontsource-variable/besley/wght.css';
+@import '@fontsource-variable/libre-franklin/wght.css';
+
+@theme {
+  --color-navy: #14284b;
+  --color-ink: #35435d;
+  --color-tick: #2e6e5a;
+  --color-tick-light: #8fc9b4;
+  --color-wash: #f0f5f3;
+  --color-rule: #c9d4d6;
+  --color-mist: #cbd6e6;
+  --font-display: 'Besley Variable', Georgia, serif;
+  --font-sans: 'Libre Franklin Variable', system-ui, sans-serif;
+}
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+    scroll-padding-top: 5rem;
+  }
+  body {
+    @apply bg-white font-sans text-ink antialiased;
+    font-size: 1.0625rem;
+    line-height: 1.65;
+  }
+  h1, h2, h3 {
+    @apply text-navy;
+    text-wrap: balance;
+  }
+  :focus-visible {
+    outline: 3px solid var(--color-tick);
+    outline-offset: 3px;
+  }
+}
+
+@layer components {
+  .shell {
+    width: min(100% - 2.5rem, 70rem);
+    margin-inline: auto;
+  }
+  .tick-path {
+    stroke-dasharray: 1;
+    stroke-dashoffset: 0;
+  }
+  .on-dark :focus-visible {
+    outline-color: var(--color-tick-light);
+  }
+}
+
+.name-word { display: inline-block; }
+.deck { perspective: 1400px; }
+.deck > *, .deck { transform-style: preserve-3d; }
+
+/* The name swings up on load. No opacity, so it paints at once. */
+@media (prefers-reduced-motion: no-preference) {
+  .name-word {
+    transform-origin: 50% 100%;
+    animation: swing 900ms cubic-bezier(0.2, 1.3, 0.4, 1) both;
+    animation-delay: calc(var(--i) * 110ms);
+  }
+  @keyframes swing {
+    from { transform: perspective(700px) translateY(45%) rotateX(-70deg); }
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+}

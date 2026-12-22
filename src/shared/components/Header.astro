@@ -1,0 +1,54 @@
+---
+import { site } from '../config/site';
+---
+<header class="sticky top-0 z-20 border-b border-rule bg-white">
+  <span data-progress class="absolute bottom-[-2px] left-0 h-[3px] w-full origin-left scale-x-0 bg-tick" aria-hidden="true"></span>
+  <div class="shell flex h-16 items-center justify-between gap-6">
+    <a href="#top" class="font-display text-lg font-semibold whitespace-nowrap text-navy">Reyad Chowdhury</a>
+    <nav aria-label="Main" class="hidden lg:block">
+      <ul class="flex gap-7 text-[0.95rem]">
+        {site.nav.map((n) => (
+          <li><a data-nav href={`#${n.id}`} class="block border-b-2 border-transparent py-2 text-navy hover:border-rule aria-[current]:border-tick">{n.label}</a></li>
+        ))}
+      </ul>
+    </nav>
+    <details id="menu" class="lg:hidden">
+      <summary class="cursor-pointer list-none rounded border border-navy px-4 py-2 text-[0.95rem] font-medium text-navy [&::-webkit-details-marker]:hidden">Menu</summary>
+      <nav aria-label="Main" class="absolute inset-x-0 top-full border-b border-rule bg-white shadow-lg">
+        <ul class="shell py-3">
+          {site.nav.map((n) => (
+            <li><a href={`#${n.id}`} class="block py-3 text-navy">{n.label}</a></li>
+          ))}
+        </ul>
+      </nav>
+    </details>
+  </div>
+</header>
+<script>
+  const menu = document.querySelector<HTMLDetailsElement>('#menu')!;
+  menu.addEventListener('click', (e) => {
+    if ((e.target as Element).closest('a')) menu.open = false;
+  });
+  document.addEventListener('click', (e) => {
+    if (!menu.contains(e.target as Node)) menu.open = false;
+  });
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape' && menu.open) {
+      menu.open = false;
+      menu.querySelector('summary')!.focus();
+    }
+  });
+
+  const links = [...document.querySelectorAll<HTMLAnchorElement>('[data-nav]')];
+  const observer = new IntersectionObserver(
+    (entries) => {
+      for (const entry of entries) {
+        const link = links.find((l) => l.hash === `#${entry.target.id}`);
+        if (entry.isIntersecting) link?.setAttribute('aria-current', 'true');
+        else link?.removeAttribute('aria-current');
+      }
+    },
+    { rootMargin: '-35% 0px -64% 0px' },
+  );
+  document.querySelectorAll('main section[id]').forEach((s) => observer.observe(s));
+</script>

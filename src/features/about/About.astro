@@ -1,0 +1,12 @@
+---
+import Section from '../../shared/components/Section.astro';
+import { about } from './about.data';
+---
+<Section id="about" title="About" tone="wash">
+  <div class="grid gap-8 lg:grid-cols-[1.1fr_1fr] lg:gap-16">
+    <p data-fill class="font-display text-2xl leading-snug text-navy md:text-[1.75rem]">{about.lead}</p>
+    <div data-rise class="max-w-[38rem] space-y-5">
+      {about.paragraphs.map((p) => <p>{p}</p>)}
+    </div>
+  </div>
+</Section>

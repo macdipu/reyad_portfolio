@@ -1,0 +1,28 @@
+---
+import Section from '../../shared/components/Section.astro';
+import { experience } from './experience.data';
+---
+<Section id="experience" title="Experience" tone="wash">
+  <div class="relative">
+    <div class="absolute inset-y-2 left-0 grid w-full md:grid-cols-[1fr_2.4fr] md:gap-10" aria-hidden="true">
+      <span data-line class="w-0.5 bg-tick md:col-start-2"></span>
+    </div>
+    <ol class="relative">
+      {experience.map((job, i) => (
+        <li data-job class="grid pb-12 last:pb-0 md:grid-cols-[1fr_2.4fr] md:gap-10">
+          <p data-when class="pb-1 pl-7 font-medium text-tick md:pt-0.5 md:pl-0">{job.period}</p>
+          <div class="relative pl-7">
+            <span data-dot class:list={['absolute top-1.5 -left-[7px] size-4 rounded-full border-[3px] border-tick', i === 0 ? 'bg-tick' : 'bg-wash']} aria-hidden="true"></span>
+            <div data-role>
+              <h3 class="text-xl leading-snug font-semibold">{job.role}</h3>
+              <p class="mt-1 text-navy">{job.orgFull}</p>
+              <ul class="mt-4 max-w-[40rem] list-disc space-y-2 pl-5 marker:text-tick">
+                {job.points.map((p) => <li>{p}</li>)}
+              </ul>
+            </div>
+          </div>
+        </li>
+      ))}
+    </ol>
+  </div>
+</Section>

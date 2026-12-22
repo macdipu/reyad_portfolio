@@ -1,0 +1,16 @@
+---
+import Section from '../../shared/components/Section.astro';
+import { expertise } from './expertise.data';
+---
+<Section id="expertise" title="Expertise">
+  <div>
+    {expertise.map((g) => (
+      <div data-row class="grid gap-3 border-t border-rule py-7 md:grid-cols-[1fr_2.4fr] md:gap-10">
+        <h3 class="text-lg font-semibold">{g.group}</h3>
+        <ul class="gap-x-10 sm:columns-2">
+          {g.skills.map((s) => <li class="break-inside-avoid pb-2 leading-snug">{s}</li>)}
+        </ul>
+      </div>
+    ))}
+  </div>
+</Section>
