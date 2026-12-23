@@ -1,12 +1,13 @@
 // The ID card is a damped pendulum: dragging sets its angle, scrolling pushes it,
 // and on phones tilting the device changes which way is down.
+import { clamp, onTilt } from '../../shared/motion/tilt';
+
 const LIMIT = 0.75;
 // Tilt is softened so the card stays on a narrow screen.
 const TILT_LIMIT = 0.17;
 
 export function hangBadge(rig: HTMLElement) {
   const card = rig.querySelector<HTMLElement>('[data-badge-card]')!;
-  const clamp = (v: number, max: number) => Math.min(max, Math.max(-max, v));
   let angle = 0;
   let speed = 0;
   let pull = 0;
@@ -79,45 +80,11 @@ export function hangBadge(rig: HTMLElement) {
     wake();
   }, { passive: true });
 
-  if (matchMedia('(pointer: coarse)').matches) followTilt();
-
-  function followTilt() {
-    const rad = Math.PI / 180;
-    let usual: number | null = null;
-    let sensing = false;
-    const onTilt = ({ beta, gamma }: DeviceOrientationEvent) => {
-      if (beta === null || gamma === null) return;
-      sensing = true;
-      // Let the drop-in animation finish first, and rest while the hero is off screen.
-      if (scrollY > innerHeight || rig.getAnimations().length) return;
-      // Gravity along the device's own axes, then turned to match the screen's rotation.
-      const x = Math.cos(beta * rad) * Math.sin(gamma * rad);
-      const y = -Math.sin(beta * rad);
-      const turn = (screen.orientation?.angle ?? 0) * rad;
-      const right = x * Math.cos(turn) - y * Math.sin(turn);
-      const down = -(x * Math.sin(turn) + y * Math.cos(turn));
-      // The floor on `down` keeps the card calm when the phone lies flat.
-      const hang = clamp(-Math.atan2(right, Math.max(0.35, down)) * 0.45, TILT_LIMIT);
-      rest += (hang - rest) * 0.2;
-      // Lean is measured from how the phone is usually held, which drifts to the current pose.
-      usual ??= down;
-      usual += (down - usual) * 0.01;
-      aimLean = clamp((down - usual) * 40, 14);
-      if (Math.abs(rest - angle) > 0.006 || Math.abs(aimLean - lean) > 0.3) wake();
-    };
-    addEventListener('deviceorientation', onTilt);
-    const sensor = window.DeviceOrientationEvent as
-      | (typeof DeviceOrientationEvent & { requestPermission?: () => Promise<PermissionState> })
-      | undefined;
-    // iOS only shares the sensor after a tap and the visitor's consent.
-    // Chrome has the same method but sends readings unasked, so nobody is prompted there.
-    card.addEventListener('click', () => {
-      if (sensing) return;
-      sensor?.requestPermission?.().then((state) => {
-        if (state !== 'granted') return;
-        removeEventListener('deviceorientation', onTilt);
-        addEventListener('deviceorientation', onTilt);
-      }).catch(() => {});
-    }, { once: true });
-  }
+  onTilt(({ side, lean: tipped }) => {
+    // Let the drop-in animation finish first, and rest while the hero is off screen.
+    if (scrollY > innerHeight || rig.getAnimations().length) return;
+    rest = clamp(side * 0.45, TILT_LIMIT);
+    aimLean = tipped * 14;
+    if (Math.abs(rest - angle) > 0.006 || Math.abs(aimLean - lean) > 0.3) wake();
+  });
 }

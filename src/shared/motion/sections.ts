@@ -1,5 +1,7 @@
 // Each section has its own motion. The hero entrance is plain CSS, so it never waits for this file.
 import { hangBadge } from '../../features/hero/badge';
+import { swayPage } from './sway';
+import { startTilt } from './tilt';
 
 const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
 
@@ -254,6 +256,10 @@ async function motion() {
       button.addEventListener('pointerleave', () => { x(0); y(0); });
     });
   }
+
+  // Last, so that GSAP has read every starting position before anything sways.
+  swayPage();
+  startTilt(one('[data-badge-card]'));
 }
 
 const start = () => {

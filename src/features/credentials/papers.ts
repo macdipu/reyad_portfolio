@@ -1,5 +1,6 @@
 import { Color, CylinderGeometry, EdgesGeometry, Group, LineBasicMaterial, LineSegments, MathUtils, Mesh, MeshBasicMaterial, MeshStandardMaterial } from 'three';
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
+import { onTilt, tilt } from '../../shared/motion/tilt';
 import { createView } from '../../shared/motion/view';
 
 /** A spiral stair with one tread per CA paper: solid when passed, an outline when still to come. */
@@ -56,6 +57,8 @@ export function createPapers(canvas: HTMLCanvasElement, still: boolean) {
   const speed: number[] = treads.map(() => 0);
   let dragged = 0;
   let turn = 0;
+  const TILT_TURN = 2.2;
+  let tilted = 0;
   const step = (dt: number) => {
     const p = still ? 1 : reached();
     let moving = false;
@@ -72,7 +75,8 @@ export function createPapers(canvas: HTMLCanvasElement, still: boolean) {
     });
     pole.scale.y = Math.max(0.04, Math.min(1, open.reduce((a, b) => a + b, 0) / total));
     newest?.color.lerpColors(high, gold, MathUtils.smoothstep(open[completed - 1]!, 0.6, 1));
-    const goal = (still ? 0.4 : p * 4.2 - 3.4) + dragged;
+    tilted = tilt.side;
+    const goal = (still ? 0.4 : p * 4.2 - 3.4) + dragged - tilted * TILT_TURN;
     turn += (goal - turn) * (1 - Math.exp(-dt * 4));
     if (still || !dt) turn = goal;
     spiral.rotation.y = turn;
@@ -107,4 +111,5 @@ export function createPapers(canvas: HTMLCanvasElement, still: boolean) {
   canvas.addEventListener('pointerup', release);
   canvas.addEventListener('pointercancel', release);
   addEventListener('scroll', view.wake, { passive: true });
+  onTilt(() => { if (Math.abs(tilt.side - tilted) > 0.01) view.wake(); });
 }

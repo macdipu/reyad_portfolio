@@ -3,6 +3,7 @@ import {
   Object3D, SphereGeometry, Sprite, SpriteMaterial, SRGBColorSpace, Vector3,
 } from 'three';
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
+import { onTilt, tilt } from '../../shared/motion/tilt';
 import { createView } from '../../shared/motion/view';
 
 const COLORS = ['#dcc087', '#eef1ec', '#8dbba7', '#3b8068'];
@@ -71,6 +72,7 @@ export function createCareer(canvas: HTMLCanvasElement, still: boolean) {
   const dimmed = colors.map((c) => c.clone().lerp(new Color('#052820'), 0.62));
   const tint = new Color();
   let distance = 9;
+  let look = 0;
 
   const step = (dt: number) => {
     const goal = still ? 1 : progress();
@@ -99,12 +101,14 @@ export function createCareer(canvas: HTMLCanvasElement, still: boolean) {
     ball.position.y += 0.23 + 0.12 + 0.3 + Math.abs(Math.sin(m * Math.PI)) * 0.6 * speed;
 
     at(m, target);
-    const angle = mix(ANGLES, f);
+    // Tilting the phone walks the camera round the stairs.
+    look += (tilt.side - look) * (1 - Math.exp(-dt * 4));
+    const angle = mix(ANGLES, f) + look * 0.8;
     view.camera.position.set(target.x + Math.sin(angle) * distance, target.y + distance * 0.5, target.z + Math.cos(angle) * distance);
     view.camera.lookAt(p.copy(target).setY(target.y + 0.3));
     view.sun.position.set(target.x + 5, target.y + 9, target.z + 4);
     view.sun.target.position.copy(target);
-    return settling || Math.abs(goal - f) > 0.0008;
+    return settling || Math.abs(tilt.side - look) > 0.004 || Math.abs(goal - f) > 0.0008;
   };
 
   const view = createView(canvas, {
@@ -144,5 +148,7 @@ export function createCareer(canvas: HTMLCanvasElement, still: boolean) {
     view.scene.add(sprite);
   }
   step(0);
-  if (!still) addEventListener('scroll', view.wake, { passive: true });
+  if (still) return;
+  addEventListener('scroll', view.wake, { passive: true });
+  onTilt(() => { if (Math.abs(tilt.side - look) > 0.01) view.wake(); });
 }
