@@ -1,6 +1,6 @@
 export const hero = {
   name: 'Md. Reyad Chowdhury',
-  headline: 'Internal Control, Compliance and Finance Professional',
+  headline: 'Internal Control, Audit & Compliance Professional',
   intro:
     'I find control weaknesses, assess operational risk and turn audit findings into practical recommendations.',
   roles: [
