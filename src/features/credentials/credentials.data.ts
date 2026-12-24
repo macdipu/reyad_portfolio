@@ -3,10 +3,10 @@ import type { LogoId } from '../../shared/config/logos';
 export const credentials = {
   ca: { title: 'Chartered Accountancy, ICAB', completed: 12, total: 17 },
   education: [
-    { award: 'MBA in Finance', institution: 'University of Dhaka', logo: 'du' as LogoId, year: '2017', result: 'CGPA 3.46/4.00' },
-    { award: 'BBA in Finance', institution: 'University of Dhaka', logo: 'du' as LogoId, year: '2016', result: 'CGPA 3.13/4.00' },
-    { award: 'HSC, Business Studies', institution: 'Notre Dame College, Dhaka', logo: 'ndc' as LogoId, year: '2012', result: 'GPA 5.00/5.00' },
-    { award: 'SSC, Business Studies', institution: 'A. K. High School', logo: 'ak' as LogoId, year: '2010', result: 'GPA 5.00/5.00' },
+    { award: 'Master of Business Administration (MBA)', major: 'Finance', institution: 'University of Dhaka', logo: 'du' as LogoId, year: '2017' },
+    { award: 'Bachelor of Business Administration (BBA)', major: 'Finance', institution: 'University of Dhaka', logo: 'du' as LogoId, year: '2016' },
+    { award: 'Higher Secondary Certificate (HSC)', major: 'Business Studies', institution: 'Notre Dame College', logo: 'ndc' as LogoId, year: '2012' },
+    { award: 'Secondary School Certificate (SSC)', major: 'Business Studies', institution: 'A. K. High School', logo: 'ak' as LogoId, year: '2010' },
   ],
   certifications: [
     { name: 'Advanced Excel', topics: ['Data analysis', 'Reporting', 'AI-assisted productivity'], issuer: 'ICAB', logo: 'icab' as LogoId },

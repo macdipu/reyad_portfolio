@@ -9,6 +9,8 @@ import { createView } from '../../shared/motion/view';
 const COLORS = ['#dcc087', '#eef1ec', '#8dbba7', '#3b8068'];
 const BETWEEN = '#87938e';
 const ANGLES = [0.75, -0.55, 0.6, -0.5];
+const LIFT = 0.2; // How far the steps of the role in view stand up.
+const HOP = 3; // Months the ball clears in one bounce.
 const month = (text: string) => {
   const [y, m] = text.split('-').map(Number);
   return y! * 12 + m! - 1;
@@ -65,6 +67,8 @@ export function createCareer(canvas: HTMLCanvasElement, still: boolean) {
 
   let f = still ? 1 : progress();
   let previous = f;
+  let pace = 0; // 0 at rest, 1 at full speed. Smoothed, so the bounce swells and dies away.
+  let built = still ? 1 : 0; // The staircase assembles once, when it is first seen.
   const dummy = new Object3D();
   const target = new Vector3();
   const p = new Vector3();
@@ -74,21 +78,30 @@ export function createCareer(canvas: HTMLCanvasElement, still: boolean) {
   let distance = 9;
   let look = 0;
 
+  const rise = (away: number) => 1 - (1 - MathUtils.clamp(built * 2.2 - away * 0.045, 0, 1)) ** 3;
+
   const step = (dt: number) => {
     const goal = still ? 1 : progress();
     f += (goal - f) * (1 - Math.exp(-dt * 5));
     const speed = Math.min(1, (Math.abs(f - previous) / Math.max(dt, 0.008)) * 1.6);
+    pace += (speed - pace) * (1 - Math.exp(-dt * 9));
     previous = f;
+    if (built > 0 || canvas.getBoundingClientRect().top < innerHeight * 0.7) built = Math.min(1, built + dt / 1.8);
     const m = mix(stops, f);
     const active = Math.round(f);
-    let settling = false;
+    let settling = pace > 0.004 || (built > 0 && built < 1);
+    const air = Math.abs(Math.sin((m * Math.PI) / HOP));
+    // The step under the ball gives way a little, more so on landing.
+    const dip = (away: number) => Math.exp(-away * away) * (0.05 + 0.12 * pace * (1 - air));
 
     steps.forEach((s, n) => {
-      const want = s.role === active || (s.role === roles.length && Math.abs(s.i - m) < 4) ? 1 : 0;
-      s.lift = dt ? s.lift + (want - s.lift) * (1 - Math.exp(-dt * 6)) : want;
+      const away = Math.abs(s.i - m);
+      const want = s.role === active || away < 3 ? 1 : 0;
+      // Steps near the ball answer first, so each role lights up as a wave.
+      s.lift = dt ? s.lift + (want - s.lift) * (1 - Math.exp((-dt * 11) / (1 + away * 0.12))) : want;
       if (Math.abs(want - s.lift) > 0.01) settling = true;
       at(s.i, dummy.position);
-      dummy.position.y += s.lift * 0.12;
+      dummy.position.y += s.lift * LIFT - dip(away) - (1 - rise(away)) * 6;
       dummy.rotation.y = heading(s.i);
       dummy.updateMatrix();
       mesh.setMatrixAt(n, dummy.matrix);
@@ -97,14 +110,19 @@ export function createCareer(canvas: HTMLCanvasElement, still: boolean) {
     mesh.instanceMatrix.needsUpdate = true;
     mesh.instanceColor!.needsUpdate = true;
 
+    // The ball stretches in the air and flattens as it lands.
+    const squash = pace * (0.2 * (1 - air) ** 3 - 0.1 * air);
+    ball.scale.set(1 + squash / 2, 1 - squash, 1 + squash / 2);
     at(m, ball.position);
-    ball.position.y += 0.23 + 0.12 + 0.3 + Math.abs(Math.sin(m * Math.PI)) * 0.6 * speed;
+    ball.position.y += 0.23 + LIFT - dip(0) + 0.3 * (1 - squash) + air * 1.1 * pace + (1 - rise(0)) * 5;
 
     at(m, target);
     // Tilting the phone walks the camera round the stairs.
     look += (tilt.side - look) * (1 - Math.exp(-dt * 4));
     const angle = mix(ANGLES, f) + look * 0.8;
-    view.camera.position.set(target.x + Math.sin(angle) * distance, target.y + distance * 0.5, target.z + Math.cos(angle) * distance);
+    // Between two roles the camera draws back to show the climb.
+    const back = distance * (1 + 0.16 * Math.sin((f % 1) * Math.PI));
+    view.camera.position.set(target.x + Math.sin(angle) * back, target.y + back * 0.5, target.z + Math.cos(angle) * back);
     view.camera.lookAt(p.copy(target).setY(target.y + 0.3));
     view.sun.position.set(target.x + 5, target.y + 9, target.z + 4);
     view.sun.target.position.copy(target);

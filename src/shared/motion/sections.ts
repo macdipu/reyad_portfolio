@@ -69,12 +69,11 @@ async function motion() {
   const refresh = gsap.delayedCall(0.25, () => ScrollTrigger.refresh()).pause();
   new ResizeObserver(() => refresh.restart(true)).observe(shelf);
 
-  // Experience: each card opens from a different edge, then its points are ruled in.
-  const edges = ['inset(0 100% 0 0)', 'inset(100% 0 0 0)', 'inset(0 0 100% 0)', 'inset(0 0 0 100%)'];
-  all('[data-job]').filter(below).forEach((job, i) => {
-    gsap.timeline({ scrollTrigger: { trigger: job, start: 'top 82%', once: true } })
-      .fromTo(job, { clipPath: edges[i % 4] }, { clipPath: 'inset(0 0 0 0)', duration: 0.9, ease: 'power3.inOut' })
-      .from(all('[data-point]', job), { x: i % 2 ? 28 : -28, duration: 0.55, stagger: 0.07, ease: 'power2.out' }, 0.45);
+  // Experience: each card unrolls downwards while its points slide up into place.
+  all('[data-job]').filter(below).forEach((job) => {
+    gsap.timeline({ scrollTrigger: { trigger: job, start: 'top 88%', once: true } })
+      .fromTo(job, { clipPath: 'inset(0 0 100% 0)' }, { clipPath: 'inset(0 0 0% 0)', duration: 0.75, ease: 'power3.out', clearProps: 'clipPath' })
+      .from(all('[data-point]', job), { y: 22, opacity: 0, duration: 0.45, stagger: 0.05, ease: 'power2.out' }, 0.15);
   });
 
   // Institution logos swing open from edge-on, so they are never seen mirrored.
@@ -128,6 +127,14 @@ async function motion() {
       line({ duration: 0.4, stagger: 0.16, ease: 'power1.inOut' }, 0.45);
       t.from(all('[data-tick]', svg), { scale: 0, transformOrigin: centre, duration: 0.4, stagger: 0.16, ease: 'back.out(2.4)' }, 0.65);
     }
+    const stamp = (at: number) => t.from(all('[data-tick]', svg), { scale: 0, transformOrigin: centre, duration: 0.4, ease: 'back.out(2.4)' }, at);
+    if (kind === 'quotes') {
+      t.from(all('[data-sheet-in]', svg), { y: 40, opacity: 0, duration: 0.6, stagger: 0.12, ease: 'power3.out' });
+      stamp(0.8);
+    }
+    if (kind === 'budget') t.from(all('[data-bar]', svg), { scaleY: 0, transformOrigin: '50% 100%', duration: 0.5, stagger: 0.08, ease: 'power2.out' });
+    if (kind === 'cause') { line({ duration: 0.5, stagger: 0.14, ease: 'power1.inOut' }); stamp(0.95); }
+    if (kind === 'report') { dots(0.2); line({ duration: 0.5, stagger: 0.2, ease: 'power2.out' }, 0.15); }
     if (kind === 'loop') {
       dots(0.3);
       t.from(all('text', svg), { opacity: 0, duration: 0.3, stagger: 0.3 }, 0.1);

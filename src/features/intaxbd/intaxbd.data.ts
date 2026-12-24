@@ -3,6 +3,7 @@
 export const intaxbd = {
   name: 'INTAXBD',
   url: 'https://intaxbd.com/',
+  facebook: 'https://www.facebook.com/intaxbd',
   role: 'Managing Partner',
   tenure: 'for over five years',
   intro:

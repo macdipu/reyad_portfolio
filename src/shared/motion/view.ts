@@ -39,7 +39,8 @@ export function createView(
   let running = false;
   let last = 0;
   const frame = (now: number) => {
-    const dt = Math.min((now - last) / 1000, 0.05);
+    // A frame can carry a time from before `wake`, so the step is kept above zero.
+    const dt = Math.min(Math.max((now - last) / 1000, 0.001), 0.05);
     last = now;
     const moving = step(dt);
     renderer.render(scene, camera);

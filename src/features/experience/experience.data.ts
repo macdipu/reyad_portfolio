@@ -31,6 +31,7 @@ export const experience = [
     points: [
       'Advised senior executives and firm partners on regulatory and membership matters.',
       'Wrote board papers, policy notes and briefing materials for the Council and Executive Committee.',
+      'Assisted in coordinating the Annual General Meeting (AGM) of ICAB, including drafting minutes and preparing supporting working files and governance documentation.',
       'Ran membership and Certificate of Practice approvals as a front-line regulatory control.',
       'Acted as liaison between firm partners, legal counsel and other stakeholders.',
       'Drafted MoUs, concept notes and policy papers, including international CA syllabus mapping.',

@@ -16,7 +16,7 @@ const spines = [
     <h2 id="expertise-title">Expertise</h2>
     <p class="mt-3">Five areas, one binder each. Pick a skill to see what is behind it.</p>
     <!-- Binders on a shelf: side by side on large screens, stacked on small ones. -->
-    <ul data-shelf class="shelf mt-9 flex flex-col gap-2 border-pine lg:h-[37.5rem] xl:h-[34rem] lg:flex-row lg:border-b-4">
+    <ul data-shelf class="shelf mt-9 flex flex-col gap-2 border-pine lg:h-[37.5rem] lg:flex-row lg:border-b-4">
       {expertise.map((g, i) => (
         <li data-binder data-open={i === 0 ? '' : undefined} class="binder relative flex flex-col lg:flex-row">
           <h3 class="flex shrink-0">
